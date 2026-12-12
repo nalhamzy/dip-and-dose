@@ -1,0 +1,237 @@
+// Every dose is pinned to the figure the pool trade publishes for a 10,000 gallon pool.
+// If a change to chem.mjs moves one of these, the build stops.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as C from '../src/chem.mjs';
+
+const L10K = C.galToL(10000);
+const oz = (g) => g / C.G_PER_OZ;
+const lb = (g) => g / C.G_PER_LB;
+const floz = (ml) => ml / C.ML_PER_FLOZ;
+const near = (got, want, tol, what) => assert.ok(Math.abs(got - want) <= tol, `${what}: got ${got.toFixed(3)}, want ${want} ± ${tol}`);
+
+test('salt: 1,000 ppm in 10,000 gal is about 83 lb; 0 to 3,200 is about 267 lb', () => {
+  near(lb(C.saltDose(L10K, 1000)), 83.4, 0.3, 'salt +1000');
+  near(lb(C.saltDose(L10K, 3200)), 267, 1, 'salt 0->3200');
+});
+
+test('stabiliser: about 13 oz raises CYA 10 ppm', () => {
+  near(oz(C.cyaDose(L10K, 10)), 13.35, 0.1, 'cya +10');
+});
+
+test('baking soda: about 1.4 lb raises alkalinity 10 ppm', () => {
+  near(lb(C.bakingSodaDose(L10K, 10)), 1.40, 0.02, 'baking soda +10 TA');
+});
+
+test('muriatic acid 31.45%: 25.6 fl oz lowers alkalinity 10 ppm; dry acid about 2.1 lb', () => {
+  near(floz(C.acidForAlkalinity(L10K, 10, C.acidById('muriatic-31')).ml), 25.6, 0.3, 'muriatic -10 TA');
+  near(lb(C.acidForAlkalinity(L10K, 10, C.acidById('dry-acid')).g), 2.15, 0.06, 'dry acid -10 TA');
+  // half-strength acid takes a bit more than twice the volume
+  const half = floz(C.acidForAlkalinity(L10K, 10, C.acidById('muriatic-15')).ml);
+  assert.ok(half > 55 && half < 65, `half-strength ${half}`);
+});
+
+test('calcium chloride: about 1.2 lb of 77% (1.0 lb of 94%) raises hardness 10 ppm', () => {
+  near(lb(C.calciumDose(L10K, 10, 0.77)), 1.20, 0.03, 'cacl2 77%');
+  near(lb(C.calciumDose(L10K, 10, 0.94)), 0.98, 0.03, 'cacl2 94%');
+});
+
+test('chlorine: 1 gal of 12.5% adds 12.5 ppm; solids match the 2 oz / 2.4 oz / 1.5 oz rules', () => {
+  const liquid = C.chlorineById('liquid-12.5');
+  near(floz(C.chlorineDose(L10K, 12.5, liquid).ml), 128, 0.01, '12.5% liquid');
+  near(floz(C.chlorineDose(L10K, 1, liquid).ml), 10.24, 0.01, '12.5% liquid per ppm');
+  near(floz(C.chlorineDose(L10K, 1, C.chlorineById('bleach-6')).ml), 21.3, 0.1, '6% bleach per ppm');
+  near(oz(C.chlorineDose(L10K, 1, C.chlorineById('calhypo-65')).g), 2.05, 0.03, 'cal-hypo 65%');
+  near(oz(C.chlorineDose(L10K, 1, C.chlorineById('dichlor-56')).g), 2.38, 0.03, 'dichlor 56%');
+  near(oz(C.chlorineDose(L10K, 1, C.chlorineById('trichlor-90')).g), 1.48, 0.03, 'trichlor 90%');
+});
+
+test('chlorine side effects: dichlor +9 CYA, trichlor +6 CYA, cal-hypo +8 calcium per 10 ppm', () => {
+  near(C.chlorineDose(L10K, 10, C.chlorineById('dichlor-56')).cya, 9.1, 0.1, 'dichlor cya');
+  near(C.chlorineDose(L10K, 10, C.chlorineById('trichlor-90')).cya, 6.07, 0.1, 'trichlor cya');
+  near(C.chlorineDose(L10K, 10, C.chlorineById('calhypo-65')).ch, 8, 0.01, 'cal-hypo ch (the published 0.8 per ppm)');
+  assert.equal(C.chlorineDose(L10K, 10, C.chlorineById('liquid-10')).cya, 0);
+});
+
+test('chlorineRise is chlorineDose turned round', () => {
+  for (const p of C.CHLORINE) {
+    const d = C.chlorineDose(L10K, 3, p);
+    near(C.chlorineRise(L10K, d, p), 3, 1e-9, p.id);
+  }
+});
+
+test('doses scale with volume and with the change asked for', () => {
+  near(C.saltDose(L10K * 2, 500), C.saltDose(L10K, 1000), 1e-6, 'salt scaling');
+  assert.equal(C.saltDose(L10K, -5), 0);
+  assert.equal(C.bakingSodaDose(L10K, 0), 0);
+});
+
+test('pH down: 7.8 to 7.5 at TA 100, CYA 40 takes roughly 10 fl oz of 31.45% acid', () => {
+  const w = { ph: 7.8, ta: 100, cya: 40, tds: 1000 };
+  const d = C.acidForPh(L10K, w, 7.5, C.acidById('muriatic-31'));
+  const f = floz(d.ml);
+  assert.ok(f > 8 && f < 14, `acid ${f.toFixed(1)} fl oz`);
+  assert.ok(d.taAfter < 100 && d.taAfter > 92, `TA after ${d.taAfter}`);
+});
+
+test('pH down: more alkalinity, more stabiliser or a bigger move all need more acid', () => {
+  const acid = C.acidById('muriatic-31');
+  const base = C.acidForPh(L10K, { ph: 7.8, ta: 100, cya: 40 }, 7.5, acid).ml;
+  assert.ok(C.acidForPh(L10K, { ph: 7.8, ta: 150, cya: 40 }, 7.5, acid).ml > base);
+  assert.ok(C.acidForPh(L10K, { ph: 7.8, ta: 100, cya: 40 }, 7.2, acid).ml > base);
+  assert.ok(C.acidForPh(L10K, { ph: 8.2, ta: 100, cya: 40 }, 7.5, acid).ml > base);
+  assert.equal(C.acidForPh(L10K, { ph: 7.4, ta: 100 }, 7.5, acid).ml, 0);
+});
+
+test('pH up: soda ash and borax both reach the target; borax raises alkalinity about half as much', () => {
+  const w = { ph: 7.0, ta: 80, cya: 30 };
+  const sa = C.sodaAshForPh(L10K, w, 7.5);
+  const bx = C.boraxForPh(L10K, w, 7.5);
+  assert.ok(oz(sa.g) > 8 && oz(sa.g) < 40, `soda ash ${oz(sa.g).toFixed(1)} oz`);
+  assert.ok(bx.g > sa.g * 1.5 && bx.g < sa.g * 2.3, 'borax weighs roughly twice the soda ash');
+  const saRise = sa.taAfter - 80, bxRise = bx.taAfter - 80;
+  assert.ok(bxRise < saRise * 0.65 && bxRise > saRise * 0.35, `TA rise soda ash ${saRise}, borax ${bxRise}`);
+});
+
+test('pH model is self-consistent: the acid that lowers TA by X leaves the pH that needs X back', () => {
+  const w = { ph: 7.8, ta: 140, cya: 50, tds: 1500 };
+  const acid = C.acidById('muriatic-31');
+  const after = C.phAfterAcid(w, 20);
+  assert.ok(after < 7.8 && after > 6.5, `pH after ${after}`);
+  const viaPh = C.acidForPh(L10K, w, after, acid);
+  near(viaPh.ml, C.acidForAlkalinity(L10K, 20, acid).ml, 15, 'same acid either way (pH is rounded to 0.01)');
+  near(viaPh.taAfter, 120, 1, 'TA after');
+});
+
+test('stabiliser shows up as about a third of its reading in an alkalinity test at pH 7.5', () => {
+  near(C.cyaAlkalinityFactor(7.5), 0.33, 0.02, 'CYA factor');
+});
+
+test('LSI: textbook balanced water scores near zero; soft acidic water is corrosive; hard hot water scales', () => {
+  near(C.lsi({ ph: 7.5, ta: 100, ch: 300, cya: 0, tempF: 80, tds: 1000 }), 0.02, 0.06, 'balanced');
+  assert.equal(C.lsiVerdict(C.lsi({ ph: 7.5, ta: 100, ch: 300, tempF: 80 })).key, 'ok');
+  assert.equal(C.lsiVerdict(C.lsi({ ph: 7.0, ta: 60, ch: 100, cya: 50, tempF: 60 })).key, 'low');
+  assert.equal(C.lsiVerdict(C.lsi({ ph: 8.0, ta: 150, ch: 600, tempF: 95 })).key, 'high');
+  assert.ok(Number.isNaN(C.lsi({ ph: 7.5, ta: 10, ch: 300, cya: 100 })));
+});
+
+test('LSI: salt water scores lower, by the same step as the trade TDS table (12.19 at 1,000 to 12.35 at 3,000)', () => {
+  const w = { ph: 7.5, ta: 100, ch: 300, cya: 0, tempF: 80 };
+  near(C.lsi({ ...w, tds: 1000 }) - C.lsi({ ...w, tds: 3000 }), 0.16, 0.02, '1,000 to 3,000 ppm');
+  near(C.lsi({ ...w, tds: 500 }) - C.lsi({ ...w, tds: 1000 }), 0.09, 0.02, '500 to 1,000 ppm');
+});
+
+test('acid for pH matches the Wojtowicz calculated tables (31.45% acid, stabiliser 50, pH 7.8 to 7.5)', () => {
+  const acid = C.acidById('muriatic-31');
+  const floz = (ta, cya) => C.acidForPh(L10K, { ph: 7.8, ta, cya, tds: 1000 }, 7.5, acid).ml / C.ML_PER_FLOZ;
+  near(floz(80, 50), 8.8, 0.4, 'TA 80');
+  near(floz(100, 50), 10.3, 0.4, 'TA 100');
+  near(floz(120, 50), 11.8, 0.4, 'TA 120');
+  near(floz(100, 100), 12.5, 0.5, 'TA 100, stabiliser 100');
+});
+
+test('volume: the shapes match the trade formulas', () => {
+  near(C.volumeGallons({ shape: 'rectangle', length: 16, width: 32, shallow: 3.5, deep: 6 }), 16 * 32 * 4.75 * 7.48, 10, '16x32');
+  near(C.volumeGallons({ shape: 'round', diameter: 24, shallow: 4 }), 13536, 30, '24 ft round, 4 ft of water');
+  near(C.volumeGallons({ shape: 'oval', length: 30, width: 15, shallow: 4 }), 30 * 15 * 4 * 5.875, 30, '15x30 oval');
+  near(C.volumeGallons({ shape: 'kidney', length: 30, width: 16, width2: 12, shallow: 3, deep: 7 }), 28 * 30 * 0.45 * 5 * 7.48, 10, 'kidney');
+  near(C.volumeGallons({ shape: 'lshape', length: 20, width: 10, length2: 10, width2: 8, shallow: 5 }), 280 * 5 * 7.48, 10, 'L');
+});
+
+test('drain share: halving a level takes half the water', () => {
+  assert.equal(C.drainShare(100, 50), 0.5);
+  assert.equal(C.drainShare(40, 50), 0);
+  near(C.drainShare(600, 400, 200), 0.5, 1e-9, 'hard fill water');
+});
+
+test('targets: chlorine minimum follows stabiliser; salt pools run more stabiliser', () => {
+  const chlorine = { sanitizer: 'chlorine', surface: 'plaster' }, salt = { sanitizer: 'salt', surface: 'vinyl' };
+  assert.equal(C.targets(chlorine, 0).fc.min, 1);
+  // floor = 5% of stabiliser (ratio 20), never under 2 with stabiliser; the dose target sits above it
+  assert.equal(C.targets(chlorine, 40).fc.min, 2);
+  assert.equal(C.targets(chlorine, 40).fc.aim, 4.5);
+  assert.equal(C.targets(chlorine, 80).fc.min, 4);
+  assert.equal(C.targets(chlorine, 80).fc.aim, 7.5);
+  assert.equal(C.targets(salt, 70).fc.aim, 4.5);
+  assert.deepEqual(C.targets({ ...salt, saltTarget: 3600 }).salt, { min: 3200, aim: 3600, max: 4100 });
+  assert.deepEqual(C.targets(salt).salt, { min: 2700, aim: 3200, max: 3400 });
+  assert.equal(C.targets(salt, 70).fc.min, 3.5);
+  assert.equal(C.targets(salt).cya.aim, 70);
+  assert.equal(C.targets(salt).ch.min, 150);
+  assert.equal(C.shockLevel(20), 10);
+  assert.equal(C.shockLevel(30), 12);
+  assert.equal(C.shockLevel(60), 24);
+});
+
+test('plan: a neglected pool gets steps in the right order with the right directions', () => {
+  const pool = { gallons: 15000, sanitizer: 'chlorine', surface: 'plaster' };
+  const r = C.plan(pool, { fc: 0.5, cc: 0.2, ph: 8.0, ta: 50, ch: 150, cya: 10, tempF: 82 });
+  assert.deepEqual(r.steps.map((s) => s.key), ['ta', 'ph', 'ch', 'cya', 'fc']);
+  const by = Object.fromEntries(r.steps.map((s) => [s.key, s]));
+  assert.equal(by.ta.need.dir, 'raise'); assert.equal(by.ta.need.to, 80);
+  assert.equal(by.ph.need.dir, 'lower'); assert.equal(by.ph.need.to, 7.5);
+  assert.equal(by.ch.need.to, 300);
+  assert.equal(by.cya.need.to, 40);
+  assert.equal(by.fc.need.dir, 'raise');
+  assert.equal(C.lsiVerdict(r.lsi).key, 'ok'); // high pH makes up for low calcium and alkalinity here
+  const L = C.galToL(pool.gallons);
+  for (const s of r.steps) {
+    const opts = C.options(s.key, s.need, L, { ph: 8.0, ta: 50, cya: 10, tds: r.tds });
+    assert.ok(opts.length >= 1, s.key);
+    for (const o of opts) assert.ok(o.drain != null || (o.amount.g ?? o.amount.ml) > 0, `${s.key}/${o.id}`);
+  }
+});
+
+test('plan: balanced water needs nothing; salt pools get a salt step; blanks are skipped', () => {
+  const ok = C.plan({ gallons: 20000, sanitizer: 'salt', surface: 'vinyl' }, { fc: 5, ph: 7.5, ta: 80, ch: 250, cya: 70, salt: 3200 });
+  assert.ok(ok.steps.every((s) => s.status === 'ok'), JSON.stringify(ok.steps.map((s) => [s.key, s.status])));
+  assert.ok(ok.steps.some((s) => s.key === 'salt'));
+  const partial = C.plan({ gallons: 20000, sanitizer: 'chlorine', surface: 'vinyl' }, { ph: 7.9 });
+  assert.equal(partial.steps.find((s) => s.key === 'ph').status, 'high');
+  assert.equal(partial.steps.find((s) => s.key === 'ta').status, 'missing');
+  assert.ok(Number.isNaN(partial.lsi));
+});
+
+test('plan: combined chlorine over 0.4 turns the chlorine step into a shock to 40% of stabiliser', () => {
+  const r = C.plan({ gallons: 10000, sanitizer: 'chlorine', surface: 'vinyl' }, { fc: 2, cc: 1, cya: 50 });
+  const fc = r.steps.find((s) => s.key === 'fc');
+  assert.ok(fc.shock);
+  assert.equal(fc.need.to, 20);
+});
+
+test('plan: high stabiliser means draining, and very high chlorine means waiting', () => {
+  const r = C.plan({ gallons: 10000, sanitizer: 'chlorine', surface: 'vinyl' }, { fc: 14, cya: 120 });
+  const cya = r.steps.find((s) => s.key === 'cya');
+  assert.equal(cya.status, 'high');
+  const drain = C.options('cya', cya.need, C.galToL(10000))[0];
+  near(drain.drain, 1 - 40 / 120, 1e-9, 'drain share');
+  const fc = r.steps.find((s) => s.key === 'fc');
+  assert.equal(fc.status, 'high'); assert.equal(fc.need, null);
+});
+
+test('equipment: 8-hour turnover and heater rules', () => {
+  near(C.turnoverGpm(24000, 8), 50, 1e-9, 'gpm');
+  near(C.turnoverHours(24000, 50), 8, 1e-9, 'hours');
+  const h = C.heaterBtu({ sqft: 512, gallons: 20000, riseF: 20, hours: 24 });
+  assert.equal(h.hold, 122880);
+  near(h.heatUp, 139000, 100, 'heat up');
+});
+
+test('amounts read the way people measure', () => {
+  assert.equal(C.fmtWeight(13.35 * C.G_PER_OZ), '13 oz');
+  assert.equal(C.fmtWeight(5.5 * C.G_PER_OZ), '5.5 oz');
+  assert.equal(C.fmtWeight(1.4 * C.G_PER_LB), '1 lb 6 oz');
+  assert.equal(C.fmtWeight(1.99 * C.G_PER_LB), '2 lb');
+  assert.equal(C.fmtWeight(267 * C.G_PER_LB), '267 lb');
+  assert.equal(C.fmtWeight(83.45 * C.G_PER_LB), '83.5 lb');
+  assert.equal(C.fmtWeight(1234 * C.G_PER_LB), '1,234 lb');
+  assert.equal(C.fmtWeight(380, true), '380 g');
+  assert.equal(C.fmtWeight(37854, true), '37.9 kg');
+  assert.equal(C.fmtVolume(10.24 * C.ML_PER_FLOZ), '10 fl oz');
+  assert.equal(C.fmtVolume(38 * C.ML_PER_FLOZ), '1 qt 6 fl oz');
+  assert.equal(C.fmtVolume(160 * C.ML_PER_FLOZ), '1.25 gal');
+  assert.equal(C.fmtVolume(757, true), '760 mL');
+  assert.equal(C.fmtVolume(3785, true), '3.79 L');
+  assert.equal(C.cupsHint(10 * C.ML_PER_FLOZ), 'about 1 1/4 cups');
+  assert.equal(C.fmtInt(13536.4), '13,536');
+});
