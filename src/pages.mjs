@@ -157,6 +157,7 @@ export function privacyPage() {
 <li><b>A link you copy</b> with "Copy link to this plan" contains the readings you entered, so anyone you send it to can see them. It contains nothing else.</li></ul>
 <h2>What we receive</h2>
 <p>Like any website, the company that hosts these pages receives standard request logs (IP address, browser type, the page asked for). We do not combine them with anything else.</p>
+<p>We use Google Analytics to count visits: which pages are viewed, the rough country and the type of device. We don't sell data. In the EU, UK and Switzerland it runs without analytics cookies. Outside those places Google Analytics may set its own cookies. It also counts clicks on partner links, by partner name and page only.</p>
 <h2>Ads and links</h2>
 <p>If ads are shown, the ad provider (Google) may use cookies to choose them; you can manage that at <a href="https://adssettings.google.com/" rel="noopener">adssettings.google.com</a>. Product links marked as sponsored go to the seller's own site, which has its own privacy policy.</p>
 <h2>Contact</h2>
