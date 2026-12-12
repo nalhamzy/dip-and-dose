@@ -9,11 +9,13 @@ const DEPTHS = [['3 to 5 ft', 3, 5], ['3.5 to 6 ft', 3.5, 6], ['3 to 8 ft (divin
 
 const round = (d) => ({ kind: 'round', group: 'Round above-ground pools', slug: `${d}-ft-round-pool`, label: `${d} ft round`, shape: { shape: 'round', diameter: d }, dims: `${d} ft across` });
 const oval = (w, l) => ({ kind: 'oval', group: 'Oval above-ground pools', slug: `${w}x${l}-oval-pool`, label: `${w}x${l} oval`, shape: { shape: 'oval', length: l, width: w }, dims: `${w} ft by ${l} ft` });
+const frame = (w, l) => ({ kind: 'frame', group: 'Rectangular above-ground (frame) pools', slug: `${w}x${l}-rectangular-frame-pool`, label: `${w}x${l} rectangular frame`, shape: { shape: 'rectangle', length: l, width: w }, dims: `${w} ft by ${l} ft` });
 const rect = (w, l) => ({ kind: 'rect', group: 'Rectangular inground pools', slug: `${w}x${l}-inground-pool`, label: `${w}x${l} inground`, shape: { shape: 'rectangle', length: l, width: w }, dims: `${w} ft by ${l} ft` });
 
 export const POOLS = [
   ...[10, 12, 15, 16, 18, 21, 24, 27, 28, 30, 33].map(round),
   ...[[12, 24], [15, 24], [15, 30], [16, 32], [18, 33], [18, 36], [21, 41]].map(([w, l]) => oval(w, l)),
+  ...[[9, 18], [10, 20], [12, 24], [16, 32]].map(([w, l]) => frame(w, l)),
   ...[[10, 20], [12, 24], [14, 28], [15, 30], [16, 32], [16, 36], [18, 36], [20, 40], [25, 50]].map(([w, l]) => rect(w, l)),
 ].map((p) => {
   const above = p.kind !== 'rect';
@@ -42,16 +44,21 @@ const needs = (p) => {
 export function sizePage(p) {
   const path = `/pool-sizes/${p.slug}/`;
   const g = p.gal;
-  const title = `${p.label.replace(/\b(round|oval|inground)\b/, (w) => w[0].toUpperCase() + w.slice(1))} Pool Gallons: Volume and Chemicals`;
+  const title = `${p.label.replace(/\b(round|oval|inground|rectangular|frame)\b/g, (w) => w[0].toUpperCase() + w.slice(1))} Pool Gallons: Volume and Chemicals`;
   const by = p.above ? 'wall height' : 'depth';
-  const description = `A ${p.label} pool holds about ${n(g)} gallons. See the volume by ${by}, plus the salt, chlorine, stabiliser, pump and heater sizes for it.`;
+  const long = `A ${p.label} pool holds about ${n(g)} gallons. See the volume by ${by}, plus the salt, chlorine, stabiliser, pump and heater sizes for it.`;
+  const description = long.length <= 155 ? long : `A ${p.label} pool holds about ${n(g)} gallons. See the volume by ${by}, plus the salt, chlorine, stabiliser, pump and heater sizes.`;
   const where = p.above ? `with a 52-inch wall filled to the usual level, about 6 inches below the top` : `with a floor that slopes from 3.5 ft to 6 ft`;
   const same = POOLS.filter((x) => x.kind === p.kind), i = same.indexOf(p);
-  const near = [same[i - 1], same[i + 1]].filter(Boolean).map((x) => [`/pool-sizes/${x.slug}/`, `${x.label} pool`, `about ${n(x.gal)} gallons`]);
+  const twin = p.kind === 'frame' ? POOLS.find((x) => x.kind === 'oval' && x.shape.length === p.shape.length && x.shape.width === p.shape.width) : null;
+  const frameTwin = p.kind === 'oval' ? POOLS.find((x) => x.kind === 'frame' && x.shape.length === p.shape.length && x.shape.width === p.shape.width) : null;
+  const near = [same[i - 1], same[i + 1], frameTwin].filter(Boolean).map((x) => [`/pool-sizes/${x.slug}/`, `${x.label} pool`, `about ${n(x.gal)} gallons`]);
   const sum = p.kind === 'round'
     ? `${p.shape.diameter} × ${p.shape.diameter} × ${(46 / 12).toFixed(2)} ft of water × 5.87`
     : p.kind === 'oval'
       ? `${p.shape.length} × ${p.shape.width} × ${(46 / 12).toFixed(2)} ft of water × 5.87`
+      : p.kind === 'frame'
+        ? `${p.shape.length} × ${p.shape.width} × ${(46 / 12).toFixed(2)} ft of water × 7.48`
       : `${p.shape.length} × ${p.shape.width} × 4.75 ft average depth × 7.48`;
   const head = p.above ? ['Wall', 'Water depth', 'Gallons', 'Litres', 'Brim-full'] : ['Depth', 'Average', 'Gallons', 'Litres'];
   const rows = p.variants.map((v) => [v.label, v.depth, n(v.gal), n(L(v.gal)), ...(p.above ? [`${n(v.brim)} gal`] : [])]);
@@ -64,7 +71,7 @@ export function sizePage(p) {
 <h1>How many gallons is a ${p.label} pool?</h1>
 <p class="lead">A ${p.label} pool (${p.dims}) holds about <b>${n(g)} gallons</b>, or ${n(L(g))} litres, ${where}.</p>
 ${table(head, rows, p.above ? 'Many charts quote the brim-full figure. The water is never that high, and doses worked out from it come out about a tenth too big.' : 'Average depth is the shallow end plus the deep end, divided by two.')}
-<p>The sum: ${sum} = ${n(p.main.gal)} gallons. Measure your own water depth if you can and use the <a href="/pool-volume-calculator/">volume calculator</a> for an exact figure.</p>
+${twin ? `<p>A rectangular frame pool holds more than an oval with the same length and width, because an oval loses its corners: this one holds ${Math.round((p.main.gal / twin.main.gal - 1) * 100)}% more than a <a href="/pool-sizes/${twin.slug}/">${twin.label} pool</a> (${n(twin.gal)} gallons). Doses read off the oval's chart would be ${Math.round((1 - twin.main.gal / p.main.gal) * 100)}% too small.</p>\n` : ''}<p>The sum: ${sum} = ${n(p.main.gal)} gallons. Measure your own water depth if you can and use the <a href="/pool-volume-calculator/">volume calculator</a> for an exact figure.</p>
 <p><a class="btn p" href="/#g=${g}">Use ${n(g)} gallons in the dosing plan</a></p>
 <h2>What a ${p.label} pool needs</h2>
 ${table(['For ' + n(g) + ' gallons', 'Amount'], needs(p), 'Worked out for this volume. Test first: these are amounts per step, not a recipe to add all at once.', 'txt')}
@@ -96,7 +103,7 @@ ${near.length ? `<h2>Nearby sizes</h2>${cards([...near, ['/pool-sizes/', 'All po
 export function sizesHub() {
   const path = '/pool-sizes/';
   const title = 'Pool Size Chart: Gallons for Standard Pool Sizes';
-  const description = 'How many gallons common pools hold: round and oval above-ground pools by wall height, and rectangular inground pools by depth, with chemical amounts.';
+  const description = 'How many gallons common pools hold: round, oval and rectangular frame above-ground pools by wall height, and inground pools by depth.';
   const groups = [...new Set(POOLS.map((p) => p.group))];
   const body = `<h1>Pool size chart: gallons for standard pools</h1>
 <p class="lead">Find your pool to see how much water it holds, then open its page for the salt, chlorine, stabiliser, pump and heater figures that go with it. Odd shape or size? Use the <a href="/pool-volume-calculator/">volume calculator</a>.</p>
