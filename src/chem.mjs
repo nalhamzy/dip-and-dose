@@ -110,6 +110,23 @@ export function chlorineRise(liters, amount, product) {
   return (amount.g * product.avail * 1000) / liters;
 }
 
+/**
+ * Volume from a measured rise: add a known amount of a chlorine product, mix, and test how much
+ * free chlorine went up. The rise is inversely proportional to the volume, so litres = the rise
+ * the amount would give in 1 litre, divided by the rise you measured.
+ */
+export const volumeFromRise = (amount, product, rise) => (rise > 0 ? chlorineRise(1, amount, product) / rise : NaN);
+
+/**
+ * Pounds of chlorine a day to replace `ppmPerDay` of loss: the water-treatment "pounds formula",
+ * lb = million gallons x ppm x 8.34 (8.34 lb is one US gallon of water). Salt cells are rated in
+ * pounds of chlorine per day of running.
+ */
+export const chlorineLbPerDay = (gallons, ppmPerDay) => (ppmPerDay > 0 ? (ppmPerDay * galToL(gallons)) / 1000 / G_PER_LB : 0);
+
+/** Hours a day a cell rated `ratedLbPerDay` (at 100% output) must run to make `needLbPerDay`. */
+export const cellHours = (needLbPerDay, ratedLbPerDay) => (ratedLbPerDay > 0 ? (24 * needLbPerDay) / ratedLbPerDay : NaN);
+
 /** Grams of salt to raise salt by `delta` ppm. */
 export const saltDose = (liters, delta) => (delta > 0 ? (delta * liters) / 1000 : 0);
 

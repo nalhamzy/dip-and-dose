@@ -264,3 +264,22 @@ test('hot tub doses read in kitchen spoons', () => {
   assert.equal(C.fmtSpoons(C.ML_PER_FLOZ * 8), '');
   near(C.ML_PER_TSP, 4.929, 0.001, 'teaspoon');
 });
+
+test('volume from a measured chlorine rise inverts the dose formula', () => {
+  const bleach = C.chlorineById('bleach-6'), dichlor = C.chlorineById('dichlor-56');
+  const l = C.galToL(400);
+  const ml = C.chlorineDose(l, 5, bleach).ml;
+  near(C.lToGal(C.volumeFromRise({ ml }, bleach, 5)), 400, 1e-6, 'bleach round trip');
+  const g = C.chlorineDose(l, 3, dichlor).g;
+  near(C.lToGal(C.volumeFromRise({ g }, dichlor, 3)), 400, 1e-6, 'dichlor round trip');
+  // Half the rise means twice the water.
+  near(C.volumeFromRise({ ml }, bleach, 2.5), 2 * l, 1e-6, 'inverse');
+  assert.ok(Number.isNaN(C.volumeFromRise({ ml }, bleach, 0)));
+});
+
+test('chlorine per day follows the pounds formula: 8.34 lb per million gallons per ppm', () => {
+  near(C.chlorineLbPerDay(1e6, 1), 8.34, 0.01, 'pounds formula');
+  near(C.chlorineLbPerDay(20000, 3), 0.5, 0.002, '20,000 gal losing 3 ppm');
+  near(C.cellHours(0.5, 1.5), 8, 1e-9, 'hours');
+  assert.equal(C.chlorineLbPerDay(20000, 0), 0);
+});
