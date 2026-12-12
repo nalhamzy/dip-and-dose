@@ -233,6 +233,30 @@ export function phAfterAcid(w, taDrop) {
   return round((lo + hi) / 2, 2);
 }
 
+/**
+ * Lowering alkalinity in rounds: acid takes pH from `high` down to `low`, then aeration (which
+ * drives off carbon dioxide and leaves alkalinity where it is) brings pH back up to `high`, and
+ * the next round starts. Each round removes only as much alkalinity as the pH drop allows, which
+ * is why a big reduction takes several rounds. The last round stops at `target`.
+ * Returns [{ taBefore, amount: { ml } | { g }, taAfter, phAfter }].
+ */
+export function alkalinityRounds(liters, w, target, acid, { low = 7.2, high = 7.6, max = 15 } = {}) {
+  const rounds = [];
+  let ta = w.ta;
+  while (ta > target + 0.5 && rounds.length < max) {
+    const water = { ...w, ph: high, ta };
+    const st = bufferState(water);
+    let drop = st.alk - alkAt(low, st); // eq/L of acid
+    if (!(drop > 0)) break;
+    let phAfter = low;
+    const left = (ta - target) / 1000 / EQ;
+    if (drop >= left) { drop = left; phAfter = phAfterAcid(water, ta - target); }
+    rounds.push({ taBefore: round(ta), amount: acidAmount(drop * liters, acid), taAfter: round(ta - drop * EQ * 1000), phAfter });
+    ta -= drop * EQ * 1000;
+  }
+  return rounds;
+}
+
 // ---------------------------------------------------------------- saturation index
 
 /**
@@ -474,6 +498,7 @@ export function fmtVolume(ml, metric = false) {
   if (floz < 128) {
     let qt = Math.floor(floz / 32), rest = Math.round(floz - qt * 32);
     if (rest === 32) { qt += 1; rest = 0; }
+    if (qt === 4) return '1 gal';
     return rest ? `${qt} qt ${rest} fl oz` : `${qt} qt`;
   }
   return `${trim(floz / 128, 2)} gal`;
@@ -490,3 +515,23 @@ export function cupsHint(ml) {
 }
 
 export const fmtInt = (n) => commas(Math.round(n));
+
+/** One US teaspoon in millilitres (a sixth of a fluid ounce). */
+export const ML_PER_TSP = ML_PER_FLOZ / 6;
+
+/**
+ * Small liquid doses (hot tubs) in kitchen spoons: "1/2 tsp", "2 1/4 tsp", "1 1/2 tbsp".
+ * Teaspoons to the nearest quarter under one tablespoon, tablespoons to the nearest half up to
+ * 8 (half a cup). Empty above that: use fmtVolume.
+ */
+export function fmtSpoons(ml) {
+  if (!(ml > 0)) return '';
+  const tsp = ml / ML_PER_TSP;
+  const words = (q, unit) => {
+    const whole = Math.floor(q), frac = { 0: '', 0.25: '1/4', 0.5: '1/2', 0.75: '3/4' }[q - whole];
+    return `${[whole || '', frac].filter(Boolean).join(' ')} ${unit}`;
+  };
+  if (tsp < 2.875) return words(Math.max(0.25, Math.round(tsp * 4) / 4), 'tsp');
+  const tbsp = Math.round((tsp / 3) * 2) / 2;
+  return tbsp > 8 ? '' : words(tbsp, 'tbsp');
+}

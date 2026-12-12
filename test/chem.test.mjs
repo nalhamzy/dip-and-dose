@@ -230,8 +230,37 @@ test('amounts read the way people measure', () => {
   assert.equal(C.fmtVolume(10.24 * C.ML_PER_FLOZ), '10 fl oz');
   assert.equal(C.fmtVolume(38 * C.ML_PER_FLOZ), '1 qt 6 fl oz');
   assert.equal(C.fmtVolume(160 * C.ML_PER_FLOZ), '1.25 gal');
+  assert.equal(C.fmtVolume(127.8 * C.ML_PER_FLOZ), '1 gal');
   assert.equal(C.fmtVolume(757, true), '760 mL');
   assert.equal(C.fmtVolume(3785, true), '3.79 L');
   assert.equal(C.cupsHint(10 * C.ML_PER_FLOZ), 'about 1 1/4 cups');
   assert.equal(C.fmtInt(13536.4), '13,536');
+});
+
+test('alkalinity in rounds: the acid adds up to the one-shot dose, and 160 to 100 takes six rounds', () => {
+  const acid = C.acidById('muriatic-31');
+  const r = C.alkalinityRounds(L10K, { ta: 160, cya: 40, tds: 1000 }, 100, acid);
+  assert.equal(r.length, 6);
+  assert.equal(r[0].taBefore, 160);
+  assert.equal(r.at(-1).taAfter, 100);
+  for (const x of r.slice(0, -1)) assert.equal(x.phAfter, 7.2);
+  assert.ok(r.at(-1).phAfter > 7.2 && r.at(-1).phAfter < 7.6, `last round ends at pH ${r.at(-1).phAfter}`);
+  // Acid is acid: the rounds only split the dose, so the total matches 60 ppm off alkalinity in one go.
+  const total = r.reduce((s, x) => s + x.amount.ml, 0);
+  near(total, C.acidForAlkalinity(L10K, 60, acid).ml, 1, 'total acid');
+  // Each round, from pH 7.6 to 7.2, matches the pH calculator for the same water.
+  near(r[0].amount.ml, C.acidForPh(L10K, { ph: 7.6, ta: 160, cya: 40, tds: 1000 }, 7.2, acid).ml, 0.5, 'round one');
+  // Lower alkalinity buffers less, so each round takes off less than the one before.
+  for (let i = 1; i < r.length - 1; i++) assert.ok(r[i].amount.ml < r[i - 1].amount.ml, `round ${i + 1}`);
+  assert.deepEqual(C.alkalinityRounds(L10K, { ta: 90, cya: 40 }, 100, acid), []);
+});
+
+test('hot tub doses read in kitchen spoons', () => {
+  assert.equal(C.fmtSpoons(C.ML_PER_TSP), '1 tsp');
+  assert.equal(C.fmtSpoons(C.ML_PER_TSP / 2), '1/2 tsp');
+  assert.equal(C.fmtSpoons(C.ML_PER_TSP * 2.3), '2 1/4 tsp');
+  assert.equal(C.fmtSpoons(C.ML_PER_TSP * 3), '1 tbsp');
+  assert.equal(C.fmtSpoons(C.ML_PER_TSP * 4.5), '1 1/2 tbsp');
+  assert.equal(C.fmtSpoons(C.ML_PER_FLOZ * 8), '');
+  near(C.ML_PER_TSP, 4.929, 0.001, 'teaspoon');
 });
