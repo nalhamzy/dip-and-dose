@@ -42,6 +42,7 @@ ${table(['Pool', 'Water depth', 'Gallons'], [
       ['How many litres is that?', 'One US gallon is 3.785 litres, so a 15,000 gallon pool holds about 56,800 litres. Switch the calculator to Metric to enter metres and get litres.'],
     ],
     related: ['pool-salt-calculator', 'pool-chlorine-calculator', 'pool-pump-size-calculator'],
+    guides: ['/guides/hot-tub-volume-calculator/'],
   },
   {
     slug: 'pool-salt-calculator', tool: 'salt', name: 'Pool salt', blurb: 'Pounds and bags to reach your target',
@@ -64,7 +65,7 @@ ${table(['Pool', 'From 0', 'From 1,000', 'From 2,000', 'From 2,500', 'From 2,800
       ['Can I use water softener salt?', 'Plain solar salt or pellets that are 99% or more sodium chloride work, though pellets dissolve slowly. Avoid any bag that lists anti-caking agents, rust remover or iodine: they stain and cloud the water.'],
     ],
     related: ['pool-volume-calculator', 'pool-stabilizer-calculator', 'pool-chlorine-calculator'],
-    guides: ['/guides/salt-cell-not-making-chlorine/'],
+    guides: ['/guides/salt-chlorinator-size/', '/guides/salt-cell-not-making-chlorine/'],
   },
   {
     slug: 'pool-chlorine-calculator', tool: 'chlorine', name: 'Pool chlorine', blurb: 'Liquid, bleach, cal-hypo or dichlor',
@@ -265,6 +266,7 @@ ${table(['Pipe (schedule 40)', 'At 6 ft/s (suction)', 'At 8 ft/s (return)'], [['
       ['Is a bigger pump better?', 'No. Beyond the flow you need, a bigger pump only adds noise and electricity cost, and too much flow lowers how well the filter traps fine dirt.'],
     ],
     related: ['pool-volume-calculator', 'pool-heater-size-calculator', 'pool-salt-calculator'],
+    guides: ['/guides/salt-chlorinator-size/'],
   },
   {
     slug: 'pool-heater-size-calculator', tool: 'heater', name: 'Pool heater size', blurb: 'BTU needed and time to heat',

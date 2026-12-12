@@ -39,5 +39,5 @@ ${table(['Water at 85 °F, stabiliser 70', 'Score with no salt', `Score at ${TS.
     ['Can I add liquid chlorine to a salt pool?', 'Yes. It is the same chlorine the cell makes, and adds only a little more salt. It is the right way to catch up after a storm or algae, or to cover a cold spell.'],
     ['How do I know if my salt cell needs replacing?', 'When salt, temperature, stabiliser, flow and scale are all fine and the overnight test shows little loss, but free chlorine still falls at the highest output setting. Many control panels also count the cell\'s running hours; the manual gives its expected life.'],
   ],
-  related: ['/pool-salt-calculator/', '/pool-stabilizer-calculator/', '/lsi-calculator/'],
+  related: ['/guides/salt-chlorinator-size/', '/pool-salt-calculator/', '/pool-stabilizer-calculator/', '/lsi-calculator/'],
 };

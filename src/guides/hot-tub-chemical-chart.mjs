@@ -30,7 +30,7 @@ ${table(['To do this', ...TUBS.map((g) => `${g} gal`)], [
     ['Raise pH 7.2 to 7.5: soda ash (alkalinity 80)', ...per((l) => both({ g: C.sodaAshForPh(l, { ...W, ph: 7.2 }, 7.5).g }))],
     ['Raise calcium 10 ppm: calcium chloride 77%', ...per((l) => both({ g: C.calciumDose(l, 10, 0.77) }))],
   ], 'Granules are given by weight because a spoonful of granules weighs different amounts from product to product. A kitchen scale that reads in grams is worth having.', 'txt')}
-<p>Not sure of your volume? The tub's manual or the maker's spec sheet gives it. Seats and footwells take up a lot of room, so a tub's outside size overstates the water.</p>
+<p>Not sure of your volume? The tub's manual or the maker's spec sheet gives it, or <a href="/guides/hot-tub-volume-calculator/">measure it</a>. Seats and footwells take up a lot of room, so a tub's outside size overstates the water.</p>
 <h2>Dichlor builds up fast in a small tub</h2>
 <p>Dichlor is the usual hot tub chlorine, and it brings stabiliser with it: ${dichlor.cya.toFixed(1)} ppm for every 1 ppm of chlorine. In a pool that is a slow creep. In a hot tub, with hot water and bathers using chlorine quickly, it adds up within weeks:</p>
 ${table(['Dichlor use in a 400 gallon tub', 'Chlorine added', 'Stabiliser added'], [
@@ -55,5 +55,5 @@ ${table(['Water', 'At 80 °F', 'At 104 °F'], [
     ['Can I use pool chemicals in a hot tub?', 'The chemicals are the same: chlorine, baking soda, soda ash, acid, calcium chloride. Only the amounts change, and they are small. The exception is trichlor tablets, which are too acidic for most tubs.'],
     ['Why is my hot tub cloudy when the chlorine reads fine?', 'Often high stabiliser from months of dichlor, high calcium scaling out in the hot water, or a dirty filter. Check stabiliser and the balance score; if stabiliser is high, a drain and refill is usually the quickest fix.'],
   ],
-  related: ['/lsi-calculator/', '/pool-chlorine-calculator/', '/pool-stabilizer-calculator/'],
+  related: ['/guides/hot-tub-volume-calculator/', '/lsi-calculator/', '/pool-chlorine-calculator/', '/pool-stabilizer-calculator/'],
 };
