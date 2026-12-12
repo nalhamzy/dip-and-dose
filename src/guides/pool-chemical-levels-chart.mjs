@@ -38,5 +38,5 @@ ${table(['Reading', 'How often'], [['Free chlorine, pH', 'Two or three times a w
     ['Are these levels different for a salt pool?', 'Only two of them. Salt pools run more stabiliser (60 to 90 ppm) because the cell makes chlorine in full sun, and they need salt at the level the cell maker specifies. pH, alkalinity and calcium are the same.'],
     ['What is the most important level?', 'Free chlorine, judged against stabiliser. It is the one that keeps the water safe. pH comes second because it affects comfort and everything else.'],
   ],
-  related: ['/', '/pool-chlorine-calculator/', '/lsi-calculator/'],
+  related: ['/', '/guides/pool-test-strips-chart/', '/pool-chlorine-calculator/', '/lsi-calculator/'],
 };

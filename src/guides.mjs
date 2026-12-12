@@ -57,7 +57,7 @@ ${cards(g.related.map((href) => [href, ...titleOf(href)]))}`;
 export function guidesHub(guides) {
   const p = '/guides/';
   const title = 'Pool Care Guides: Fix Water Problems Step by Step';
-  const description = 'Short, practical pool guides with the amounts worked out: lowering pH, raising alkalinity, clearing cloudy or green water, and opening chemicals.';
+  const description = 'Practical pool guides with the amounts worked out: pH, alkalinity, bleach, cloudy or green water, opening, closing, salt cells and hot tubs.';
   const body = `<h1>Pool care guides</h1>
 <p class="lead">Each guide answers one question, in order, with amounts for your pool size.</p>
 ${cards(guides.map((g) => [`/guides/${g.slug}/`, g.h1, g.card || g.description]))}`;

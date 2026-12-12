@@ -34,5 +34,5 @@ ${table(['pH now', 'Alkalinity 80', 'Alkalinity 100', 'Alkalinity 120'], [7.8, 8
     ['Can I use vinegar to lower pool pH?', 'Not practically. Vinegar is a weak acid, so it takes gallons to move a pool, and it leaves acetate behind that feeds bacteria and algae. Use muriatic acid or dry acid.'],
     ['Will lowering pH also lower alkalinity?', 'Yes, a little with every dose. That is useful if alkalinity is high. If it is already near 60 ppm, raise alkalinity with baking soda after the pH is right.'],
   ],
-  related: ['/pool-ph-calculator/', '/pool-alkalinity-calculator/', '/'],
+  related: ['/pool-ph-calculator/', '/guides/how-to-raise-ph-in-pool/', '/guides/how-to-lower-alkalinity-in-pool/', '/'],
 };

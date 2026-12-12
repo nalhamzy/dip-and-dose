@@ -34,7 +34,7 @@ export async function build({ out = path.join(ROOT, 'dist'), quiet = false } = {
   const titleOf = (href) => { const t = titles.get(href); if (!t) problems.push(`related link ${href} has no page`); return t || [href, '']; };
 
   const pages = [
-    P.homePage(guides), calcHub(), ...CALCS.map(calcPage),
+    P.homePage(guides), calcHub(), ...CALCS.map((c) => calcPage(c, titleOf)),
     sizesHub(), ...POOLS.map(sizePage),
     guidesHub(guides), ...guides.map((g) => guidePage(g, titleOf)),
     P.mathsPage(), P.aboutPage(), P.privacyPage(),

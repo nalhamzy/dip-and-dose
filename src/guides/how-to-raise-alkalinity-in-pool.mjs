@@ -30,5 +30,5 @@ ${table(['Pool', '+10 ppm', '+20 ppm', '+30 ppm'], SIZES.slice(0, 7).map((g) => 
     ['Can I swim after adding baking soda?', 'Yes, after it has dissolved and mixed in, about 20 to 30 minutes with the pump running. It is the same baking soda used in cooking.'],
     ['What happens if alkalinity is too low?', 'pH becomes jumpy: small additions of anything swing it, and it can crash low enough to corrode metal, etch plaster and wrinkle liners. Chlorine tablets make it worse.'],
   ],
-  related: ['/pool-alkalinity-calculator/', '/guides/how-to-lower-ph-in-pool/', '/lsi-calculator/'],
+  related: ['/pool-alkalinity-calculator/', '/guides/how-to-lower-alkalinity-in-pool/', '/guides/how-to-raise-ph-in-pool/', '/lsi-calculator/'],
 };

@@ -61,4 +61,25 @@ test('money is off by default: no ad code and no sponsored links', () => {
   }
 });
 
+test('every guide is linked from the guides hub, the home page and at least one other page', () => {
+  const hub = read('guides/index.html'), home = read('index.html');
+  for (const g of result.guides) {
+    const href = `href="/guides/${g.slug}/"`;
+    assert.ok(hub.includes(href), `hub misses ${g.slug}`);
+    assert.ok(home.includes(href), `home misses ${g.slug}`);
+    const others = result.pages.filter((pg) => !['/', '/guides/', `/guides/${g.slug}/`].includes(pg.path) && pg.html.includes(href));
+    assert.ok(others.length >= 1, `no page besides the hubs links to ${g.slug}`);
+  }
+});
+
+test('every page carries JSON-LD that parses', () => {
+  for (const pg of result.pages) {
+    const m = pg.html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    if (!m) continue;
+    const ld = JSON.parse(m[1]);
+    assert.equal(ld['@context'], 'https://schema.org', pg.path);
+  }
+  for (const g of result.guides) assert.ok(read(`guides/${g.slug}/index.html`).includes('application/ld+json'), g.slug);
+});
+
 test.after(() => fs.rmSync(out, { recursive: true, force: true }));

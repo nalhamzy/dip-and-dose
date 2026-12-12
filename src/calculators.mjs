@@ -64,6 +64,7 @@ ${table(['Pool', 'From 0', 'From 1,000', 'From 2,000', 'From 2,500', 'From 2,800
       ['Can I use water softener salt?', 'Plain solar salt or pellets that are 99% or more sodium chloride work, though pellets dissolve slowly. Avoid any bag that lists anti-caking agents, rust remover or iodine: they stain and cloud the water.'],
     ],
     related: ['pool-volume-calculator', 'pool-stabilizer-calculator', 'pool-chlorine-calculator'],
+    guides: ['/guides/salt-cell-not-making-chlorine/'],
   },
   {
     slug: 'pool-chlorine-calculator', tool: 'chlorine', name: 'Pool chlorine', blurb: 'Liquid, bleach, cal-hypo or dichlor',
@@ -94,6 +95,7 @@ ${table(['Pool', '+1 ppm', '+2 ppm', '+3 ppm', '+5 ppm'], SIZES.map((g) => row(g
       ['How long after adding chlorine can I swim?', 'After a normal top-up, wait until the pump has mixed it in (about 30 minutes) and free chlorine tests at or under 10 ppm. After shocking, wait until it has fallen back to 10 ppm or below.'],
     ],
     related: ['pool-shock-calculator', 'pool-stabilizer-calculator', 'pool-ph-calculator'],
+    guides: ['/guides/how-much-bleach-to-add-to-pool/', '/guides/hot-tub-chemical-chart/'],
   },
   {
     slug: 'pool-shock-calculator', tool: 'shock', name: 'Pool shock', blurb: 'Shock level and the amount to reach it',
@@ -117,6 +119,7 @@ ${table(['Stabiliser (CYA)', 'Shock level', 'Liquid 12.5% from 2 ppm, 10,000 gal
       ['Why is my pool still green after shocking?', 'Usually the level was not held. A single dose gets used up within hours on a green pool. Test, top back up to shock level, brush and filter, and repeat until it clears. Very high stabiliser (above about 90 ppm) can make this impractical; replacing some water first is cheaper.'],
     ],
     related: ['pool-chlorine-calculator', 'pool-stabilizer-calculator', 'pool-ph-calculator'],
+    guides: ['/guides/green-pool-water/', '/guides/pool-closing-chemicals/'],
   },
   {
     slug: 'pool-ph-calculator', tool: 'ph', name: 'Pool pH', blurb: 'Acid to lower it, soda ash or borax to raise it',
@@ -142,6 +145,7 @@ ${table(['pH now', 'Alkalinity 60', 'Alkalinity 80', 'Alkalinity 100', 'Alkalini
       ['What should pool pH be?', '7.2 to 7.8, and 7.4 to 7.6 is the comfortable middle. Below 7.2 the water stings eyes and eats metal and plaster. Above 7.8 chlorine is weaker and scale forms more easily.'],
     ],
     related: ['pool-alkalinity-calculator', 'lsi-calculator', 'pool-chlorine-calculator'],
+    guides: ['/guides/how-to-raise-ph-in-pool/', '/guides/how-to-lower-ph-in-pool/'],
   },
   {
     slug: 'pool-alkalinity-calculator', tool: 'alkalinity', name: 'Pool alkalinity', blurb: 'Baking soda to raise it, acid to lower it',
@@ -165,6 +169,7 @@ ${table(['Pool', '−10 ppm', '−20 ppm', '−30 ppm', '−40 ppm'], SIZES.map(
       ['Does baking soda raise pH too?', 'A little. Baking soda has a pH of about 8.3, so it nudges pool pH toward that, but far less than soda ash does. That is why it is the right product when alkalinity is low and pH is roughly fine.'],
     ],
     related: ['pool-ph-calculator', 'lsi-calculator', 'calcium-hardness-calculator'],
+    guides: ['/guides/how-to-lower-alkalinity-in-pool/', '/guides/how-to-raise-alkalinity-in-pool/'],
   },
   {
     slug: 'pool-stabilizer-calculator', tool: 'stabilizer', name: 'Pool stabiliser (CYA)', blurb: 'Cyanuric acid to add, or water to replace',
@@ -187,6 +192,7 @@ ${table(['Stabiliser now', 'To reach 50 ppm', 'To reach 40 ppm'], [70, 80, 100, 
       ['Is stabiliser the same as conditioner?', 'Yes. Stabiliser, conditioner and cyanuric acid (CYA) are the same chemical under different names.'],
     ],
     related: ['pool-chlorine-calculator', 'pool-shock-calculator', 'pool-salt-calculator'],
+    guides: ['/guides/salt-cell-not-making-chlorine/', '/guides/pool-test-strips-chart/'],
   },
   {
     slug: 'calcium-hardness-calculator', tool: 'calcium', name: 'Calcium hardness', blurb: 'Calcium chloride to add, or water to replace',
@@ -208,6 +214,7 @@ ${table(['Surface', 'Range', 'Aim for'], [['Plaster, concrete, pebble', '200 to 
       ['Is calcium hardness the same as total hardness?', 'No. Total hardness is calcium plus magnesium. Many test strips read total hardness, which runs higher than calcium hardness. Balance calculations need the calcium figure, which a drop test gives you.'],
     ],
     related: ['lsi-calculator', 'pool-alkalinity-calculator', 'pool-ph-calculator'],
+    guides: ['/guides/pool-test-strips-chart/'],
   },
   {
     slug: 'lsi-calculator', tool: 'lsi', name: 'LSI (water balance)', blurb: 'One score: corrosive, balanced or scaling',
@@ -236,6 +243,7 @@ ${table(['pH', 'Alkalinity', 'Calcium', 'Stabiliser', 'Water', 'LSI', 'Verdict']
       ['Is LSI the same as CSI?', 'They measure the same thing. CSI (calcite saturation index) is a newer version of the calculation with more exact corrections for salt and temperature. For typical pool water the two agree within about 0.1.'],
     ],
     related: ['pool-ph-calculator', 'calcium-hardness-calculator', 'pool-alkalinity-calculator'],
+    guides: ['/guides/pool-closing-chemicals/', '/guides/hot-tub-chemical-chart/'],
   },
   {
     slug: 'pool-pump-size-calculator', tool: 'pump', name: 'Pool pump size', blurb: 'Flow needed and hours to run',
@@ -283,7 +291,7 @@ ${table(['Water surface', 'Rise 10 °F', 'Rise 15 °F', 'Rise 20 °F', 'Rise 25 
 
 export const calcBySlug = (slug) => CALCS.find((c) => c.slug === slug);
 
-export function calcPage(c) {
+export function calcPage(c, titleOf) {
   const path = `/${c.slug}/`;
   const trail = [['/', 'Home'], ['/calculators/', 'Calculators'], [null, c.name]];
   const related = c.related.map(calcBySlug).map((r) => [`/${r.slug}/`, `${r.name} calculator`, r.blurb]);
@@ -296,7 +304,8 @@ ${adSlot()}
 ${faqHtml(c.faq)}
 ${['volume', 'pump', 'heater'].includes(c.tool) ? '' : SAFETY}
 <h2>Related calculators</h2>
-${cards([['/', 'Full dosing plan', 'Type in a whole test, get every dose in order'], ...related])}`;
+${cards([['/', 'Full dosing plan', 'Type in a whole test, get every dose in order'], ...related])}
+${c.guides && titleOf ? `<h2>Guides</h2>\n${cards(c.guides.map((href) => [href, ...titleOf(href)]))}` : ''}`;
   return {
     path, title: c.title, description: c.description,
     html: page({

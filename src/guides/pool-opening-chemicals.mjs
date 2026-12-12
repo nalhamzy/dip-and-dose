@@ -41,5 +41,5 @@ ${partner('test', 'A drop test kit makes every one of these numbers more reliabl
     ['How soon can I swim after opening?', 'When the water is clear, free chlorine is at or under 10 ppm and above the floor for your stabiliser, and pH is between 7.2 and 7.8. For a clean opening that is often the next day.'],
     ['Do I need algaecide or metal remover at opening?', 'Not as a routine. Algaecide is optional if chlorine is kept in range. A metal sequestrant is worth adding only if you fill from a well or have had metal stains.'],
   ],
-  related: ['/', '/pool-shock-calculator/', '/guides/pool-chemical-levels-chart/'],
+  related: ['/', '/pool-shock-calculator/', '/guides/pool-closing-chemicals/', '/guides/pool-chemical-levels-chart/'],
 };
