@@ -193,7 +193,7 @@ ${table(['Stabiliser now', 'To reach 50 ppm', 'To reach 40 ppm'], [70, 80, 100, 
       ['Is stabiliser the same as conditioner?', 'Yes. Stabiliser, conditioner and cyanuric acid (CYA) are the same chemical under different names.'],
     ],
     related: ['pool-chlorine-calculator', 'pool-shock-calculator', 'pool-salt-calculator'],
-    guides: ['/guides/salt-cell-not-making-chlorine/', '/guides/pool-test-strips-chart/'],
+    guides: ['/guides/how-to-lower-cyanuric-acid-in-pool/', '/guides/salt-cell-not-making-chlorine/', '/guides/pool-test-strips-chart/'],
   },
   {
     slug: 'calcium-hardness-calculator', tool: 'calcium', name: 'Calcium hardness', blurb: 'Calcium chloride to add, or water to replace',
@@ -210,12 +210,12 @@ ${table(['Surface', 'Range', 'Aim for'], [['Plaster, concrete, pebble', '200 to 
 <h2>How to add it</h2>
 <ol class="list"><li>Fill a plastic bucket with pool water, then add the calcium chloride to the water. It gets hot.</li><li>Stir until dissolved and pour it slowly around the deep end with the pump running.</li><li>Add no more than about 10 lb per 10,000 gallons at a time. Wait a few hours between doses.</li><li>Do not add it on the same day as baking soda or soda ash. Together they turn the water cloudy.</li></ol>`,
     faq: [
-      ['How do I lower calcium hardness?', 'Only by replacing some water with softer water. If your fill water is itself hard, that will not work: keep pH near 7.2 to 7.4 and alkalinity near 60 to 70 ppm so the calcium stays dissolved, and brush regularly.'],
+      ['How do I lower calcium hardness?', 'Only by replacing some water with softer water (<a href="/guides/how-to-lower-calcium-hardness-in-pool/">full guide with the drain chart</a>). If your fill water is itself hard, that will not work: keep pH near 7.2 to 7.4 and alkalinity near 60 to 70 ppm so the calcium stays dissolved, and brush regularly.'],
       ['Does a vinyl pool need calcium?', 'Not for the liner. A moderate level (150 ppm or more) helps protect heater parts and stops the water foaming, so the dose is optional but harmless.'],
       ['Is calcium hardness the same as total hardness?', 'No. Total hardness is calcium plus magnesium. Many test strips read total hardness, which runs higher than calcium hardness. Balance calculations need the calcium figure, which a drop test gives you.'],
     ],
     related: ['lsi-calculator', 'pool-alkalinity-calculator', 'pool-ph-calculator'],
-    guides: ['/guides/pool-test-strips-chart/'],
+    guides: ['/guides/how-to-lower-calcium-hardness-in-pool/', '/guides/pool-test-strips-chart/'],
   },
   {
     slug: 'lsi-calculator', tool: 'lsi', name: 'LSI (water balance)', blurb: 'One score: corrosive, balanced or scaling',
@@ -244,7 +244,7 @@ ${table(['pH', 'Alkalinity', 'Calcium', 'Stabiliser', 'Water', 'LSI', 'Verdict']
       ['Is LSI the same as CSI?', 'They measure the same thing. CSI (calcite saturation index) is a newer version of the calculation with more exact corrections for salt and temperature. For typical pool water the two agree within about 0.1.'],
     ],
     related: ['pool-ph-calculator', 'calcium-hardness-calculator', 'pool-alkalinity-calculator'],
-    guides: ['/guides/pool-closing-chemicals/', '/guides/hot-tub-chemical-chart/'],
+    guides: ['/guides/how-to-lower-calcium-hardness-in-pool/', '/guides/pool-closing-chemicals/', '/guides/hot-tub-chemical-chart/'],
   },
   {
     slug: 'pool-pump-size-calculator', tool: 'pump', name: 'Pool pump size', blurb: 'Flow needed and hours to run',

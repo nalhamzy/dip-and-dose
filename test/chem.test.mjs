@@ -283,3 +283,37 @@ test('chlorine per day follows the pounds formula: 8.34 lb per million gallons p
   near(C.cellHours(0.5, 1.5), 8, 1e-9, 'hours');
   assert.equal(C.chlorineLbPerDay(20000, 0), 0);
 });
+
+test('drain rounds: three 25% drains take 100 ppm under 50; hard fill water slows it', () => {
+  const r = C.drainRounds(100, 50, 0.25);
+  assert.equal(r.length, 3);
+  near(r[0], 75, 1e-9, 'round 1');
+  near(r[2], 100 * 0.75 ** 3, 1e-9, 'round 3');
+  // one drain of the share drainShare gives lands exactly on the target
+  near(C.drainRounds(120, 40, C.drainShare(120, 40)).at(-1), 40, 1e-9, 'one-shot');
+  // fill water at 200 ppm calcium: the gap to 200 halves each 50% drain
+  near(C.drainRounds(800, 400, 0.5, 200)[0], 500, 1e-9, 'hard fill');
+  assert.deepEqual(C.drainRounds(40, 50, 0.25), []);
+  assert.deepEqual(C.drainRounds(500, 300, 0.25, 350), [], 'fill water above the target');
+});
+
+test('stabiliser from tablets: trichlor adds 0.6 ppm per ppm of chlorine, dichlor 0.9, liquid none', () => {
+  near(C.cyaFromChlorine(1, 1, C.chlorineById('trichlor-90')), 0.607, 0.002, 'trichlor');
+  near(C.cyaFromChlorine(1, 1, C.chlorineById('dichlor-56')), 0.910, 0.002, 'dichlor');
+  near(C.cyaFromChlorine(3, 30, C.chlorineById('trichlor-90')), 54.6, 0.2, '3 ppm a day for 30 days');
+  assert.equal(C.cyaFromChlorine(3, 30, C.chlorineById('liquid-12.5')), 0);
+});
+
+test('pH for a target LSI: the water scores the goal at that pH, and more calcium needs a lower pH', () => {
+  const w = { ta: 80, ch: 300, cya: 40, tempF: 84, tds: 1000 };
+  const ph = C.phForLsi(w, 0);
+  assert.ok(Math.abs(C.lsi({ ...w, ph })) <= 0.02, `LSI at pH ${ph}`);
+  assert.ok(C.phForLsi({ ...w, ch: 800 }, 0) < ph, 'high calcium needs lower pH');
+  assert.ok(Number.isNaN(C.phForLsi({ ...w, ch: 0 }, 0)));
+});
+
+test('calcium from cal-hypo: the trade figure of 0.8 ppm per ppm of chlorine; liquid adds none', () => {
+  near(C.calciumFromChlorine(1, 1, C.chlorineById('calhypo-68')), 0.8, 1e-9, 'cal-hypo');
+  near(C.calciumFromChlorine(3, 30, C.chlorineById('calhypo-65')), 72, 1e-9, '3 ppm a day for 30 days');
+  assert.equal(C.calciumFromChlorine(3, 30, C.chlorineById('liquid-12.5')), 0);
+});

@@ -157,6 +157,29 @@ export function drainShare(current, target, fill = 0) {
   return Math.min(1, (current - target) / (current - fill));
 }
 
+/**
+ * Lowering a level with several smaller drains. Each round replaces `share` of the water with fill
+ * water at `fill` ppm, so the gap to the fill level shrinks by (1 - share) each time.
+ * Returns the level after each round, stopping once it is at or under `target` (max 20 rounds).
+ * Empty if the level is already there or the fill water cannot bring it down.
+ */
+export function drainRounds(current, target, share, fill = 0) {
+  const out = [];
+  if (!(current > target) || !(target > fill) || !(share > 0 && share <= 1)) return out;
+  let level = current;
+  while (level > target + 1e-9 && out.length < 20) {
+    level = fill + (level - fill) * (1 - share);
+    out.push(level);
+  }
+  return out;
+}
+
+/** Stabiliser (CYA, ppm) that a chlorine product adds while holding `ppmPerDay` of chlorine for `days`. 0 for unstabilised chlorine. */
+export const cyaFromChlorine = (ppmPerDay, days, product) => (ppmPerDay > 0 && days > 0 ? ppmPerDay * days * (product.cya || 0) : 0);
+
+/** Calcium hardness (ppm as CaCO3) that a chlorine product adds while holding `ppmPerDay` of chlorine for `days`. 0 for products without calcium. */
+export const calciumFromChlorine = (ppmPerDay, days, product) => (ppmPerDay > 0 && days > 0 ? ppmPerDay * days * (product.ch || 0) : 0);
+
 // ---------------------------------------------------------------- pH (carbonate buffer model)
 
 /**
@@ -294,6 +317,19 @@ export function lsi(w) {
   const D = Math.log10(carbAlk);
   const pHs = 9.3 + A + B - (C + D);
   return round(w.ph - pHs, 2);
+}
+
+/**
+ * The pH at which the water scores `goal` on the LSI, holding everything else in w. Useful when
+ * calcium is high and cannot be diluted: it says how low pH has to sit to stop scale.
+ * Searches pH 6.5 to 8.5; returns NaN if the goal is outside that range.
+ */
+export function phForLsi(w, goal = 0) {
+  let lo = 6.5, hi = 8.5;
+  const at = (ph) => lsi({ ...w, ph });
+  if (Number.isNaN(at(lo)) || at(lo) > goal || at(hi) < goal) return NaN;
+  for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (at(mid) < goal) lo = mid; else hi = mid; }
+  return round((lo + hi) / 2, 2);
 }
 
 export function lsiVerdict(v) {

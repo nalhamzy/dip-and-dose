@@ -34,5 +34,5 @@ ${table(['Stabiliser', 'Shock level', 'Liquid 12.5%, from 0', 'Cal-hypo 68%, fro
     ['Will algaecide clear a green pool?', 'Not on its own. Algaecide is a preventive, and chlorine does the killing. Copper-based products can also stain the pool and turn fair hair green.'],
     ['Can I use tablets to clear a green pool?', 'No. Tablets dissolve too slowly to reach shock level, and they add stabiliser, which raises the level you need to reach.'],
   ],
-  related: ['/pool-shock-calculator/', '/guides/cloudy-pool-water/', '/guides/how-much-bleach-to-add-to-pool/', '/pool-stabilizer-calculator/'],
+  related: ['/pool-shock-calculator/', '/guides/cloudy-pool-water/', '/guides/how-much-bleach-to-add-to-pool/', '/guides/how-to-lower-cyanuric-acid-in-pool/'],
 };
