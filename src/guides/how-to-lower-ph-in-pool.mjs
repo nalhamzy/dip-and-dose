@@ -12,6 +12,7 @@ export default {
   card: 'The acid dose for your pool, and how to add it safely',
   lede: 'Add muriatic acid or dry acid. How much depends on your pool volume, how far pH has to fall, and your total alkalinity. Enter your numbers for the dose, then follow the steps.',
   tool: 'ph',
+  buy: [['Muriatic acid', 'muriatic acid pool'], ['Dry acid', 'dry acid pool ph decreaser']],
   body: () => `<h2>Steps</h2>
 <ol class="list"><li><b>Test pH and total alkalinity.</b> If free chlorine is above 10 ppm, wait: pH tests read falsely high until it drops.</li>
 <li><b>Work out the dose</b> with the calculator above. Aim for 7.4 to 7.6, not lower.</li>

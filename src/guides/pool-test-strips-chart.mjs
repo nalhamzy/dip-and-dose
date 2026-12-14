@@ -16,6 +16,7 @@ export default {
   card: 'Every pad, what it means, and what to add',
   lede: 'Matched the pads to the colours on the bottle? This chart says what each reading means and what to add. Or type the numbers straight into the plan below: it puts the fixes in order and sizes them to your pool.',
   tool: 'planner',
+  buy: [['Test strips', 'pool test strips'], ['Drop test kit', 'pool drop test kit chlorine cya']],
   body: () => `<h2>Free chlorine pad</h2>
 ${table(['Strip reads', 'Means', 'What to do (10,000 gal, stabiliser 40)'], [
     ['0', 'No chlorine', `${fcDose(0)}. If the water is green or cloudy, <a href="/guides/green-pool-water/">shock instead</a>`],

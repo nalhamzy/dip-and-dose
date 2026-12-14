@@ -16,6 +16,7 @@ export default {
   card: 'Bleach amounts by pool size, for 6% and 7.5% bottles',
   lede: `Plain bleach is the same chemical as liquid pool chlorine, only weaker. ${us({ ml: ml(10000, 1, b6) })} of 6% bleach raises 10,000 gallons by 1 ppm. Pick bleach in the calculator for your exact amount.`,
   tool: 'chlorine',
+  buy: [['Liquid chlorine', 'liquid pool chlorine']],
   body: () => `<h2>Bleach chart</h2>
 ${table(['Pool', '6%, +1 ppm', '6%, +3 ppm', '7.5%, +1 ppm', '7.5%, +3 ppm'], SIZES.map((g) => [`${n(g)} gal`, us({ ml: ml(g, 1, b6) }), us({ ml: ml(g, 3, b6) }), us({ ml: ml(g, 1, b75) }), us({ ml: ml(g, 3, b75) })]), 'Read the strength on the label: it is printed as sodium hypochlorite, a percentage. For another strength, take the 6% amount and multiply by 6, then divide by your strength.')}
 <h2>For small and above-ground pools</h2>

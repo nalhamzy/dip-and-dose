@@ -10,6 +10,7 @@ export default {
   card: 'Baking soda amounts for your pool, and how to add it',
   lede: `Add baking soda. ${us({ g: C.bakingSodaDose(L(10000), 10) })} raises 10,000 gallons by 10 ppm. Enter your volume and reading for the exact amount.`,
   tool: 'alkalinity',
+  buy: [['Baking soda (sodium bicarbonate)', 'sodium bicarbonate pool alkalinity increaser']],
   body: () => `<h2>Steps</h2>
 <ol class="list"><li><b>Test total alkalinity.</b> Below 60 ppm is low. Aim for about 80 ppm (70 in a salt pool or one with lots of water features, where pH tends to climb).</li>
 <li><b>Work out the dose</b> above. Baking soda from the grocery store is the same chemical (sodium bicarbonate) as bagged "alkalinity increaser".</li>

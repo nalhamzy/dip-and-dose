@@ -1,6 +1,6 @@
 // Home (the dosing plan), the maths page, about, privacy and the 404.
 import { CHECKED, SITE } from './config.mjs';
-import { SAFETY, adSlot, page, partner, table } from './layout.mjs';
+import { SAFETY, adSlot, buyLinks, page, partner, table } from './layout.mjs';
 import { CALCS } from './calculators.mjs';
 import { C, L, acid, calhypo, cards, dryAcid, faqHtml, faqLd, liquid, us } from './parts.mjs';
 
@@ -21,6 +21,7 @@ export function homePage(guides) {
 <p class="lead">Enter your pool and today's readings. You get one plan: what to add, how much, and in what order. It remembers your pool for next time.</p>
 <div class="tool" data-tool="planner"><noscript>This planner needs JavaScript. The <a href="/calculators/">calculator pages</a> have dose charts you can read without it.</noscript></div>
 ${partner('test', 'Need a better test kit?')}
+${buyLinks([['Test strips', 'pool test strips'], ['Drop test kit', 'pool drop test kit chlorine cya']])}
 <h2>What makes this different</h2>
 <ul class="list">
 <li><b>One plan from one test.</b> Not a tab per chemical: every reading is checked together and the fixes are put in the order that works.</li>

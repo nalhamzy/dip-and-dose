@@ -10,6 +10,7 @@ export default {
   card: 'Shock level, daily amounts and how to know it is done',
   lede: 'Green water is algae, and only chlorine kills it. The trick is not one big dose: it is raising free chlorine to shock level and keeping it there until the algae is gone. Enter your readings for your level and dose.',
   tool: 'shock',
+  buy: [['Liquid chlorine', 'liquid pool chlorine'], ['Cal-hypo shock', 'calcium hypochlorite pool shock']],
   body: () => `<h2>Before you start</h2>
 <ul class="list"><li><b>Test stabiliser (CYA).</b> It sets your shock level. If it is above about 90 ppm, replace some water first: the chlorine needed otherwise is enormous.</li>
 <li><b>Lower pH to 7.2 to 7.4.</b> Do it now, because a pH test reads falsely high once chlorine is above 10 ppm.</li>

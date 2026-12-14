@@ -61,6 +61,20 @@ test('money is off by default: no ad code and no sponsored links', () => {
   }
 });
 
+test('Amazon links are plain searches, nofollow, and carry a tag only with the disclosure', () => {
+  let count = 0;
+  for (const pg of result.pages) {
+    const links = [...pg.html.matchAll(/<a href="(https:\/\/www\.amazon\.com\/[^"]*)"([^>]*)>/g)];
+    count += links.length;
+    for (const [, href, attrs] of links) {
+      assert.match(href, /^https:\/\/www\.amazon\.com\/s\?k=[^&]+/, pg.path);
+      assert.ok(attrs.includes('rel="nofollow noopener"') && attrs.includes('target="_blank"'), pg.path);
+      if (href.includes('tag=')) assert.ok(pg.html.includes('As an Amazon Associate'), `${pg.path}: tag without disclosure`);
+    }
+  }
+  assert.ok(count > 0, 'no Amazon links at all');
+});
+
 test('every guide is linked from the guides hub, the home page and at least one other page', () => {
   const hub = read('guides/index.html'), home = read('index.html');
   for (const g of result.guides) {

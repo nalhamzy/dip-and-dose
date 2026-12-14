@@ -14,6 +14,7 @@ export default {
   card: 'Acid and aeration in rounds, with the amount for each round',
   lede: 'Acid is the only thing that lowers alkalinity, and it lowers pH at the same time. So you do it in rounds: acid to bring pH down, air to bring pH back up, repeat. Enter your numbers for the total acid; the chart below shows how it splits into rounds.',
   tool: 'alkalinity',
+  buy: [['Muriatic acid', 'muriatic acid pool']],
   body: () => {
     const r = rounds(160);
     return `<h2>First: do you need to?</h2>

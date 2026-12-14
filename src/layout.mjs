@@ -68,9 +68,10 @@ table.txt td,table.txt th{text-align:left;white-space:normal;vertical-align:top}
 .hist td,.hist th{padding:6px 5px;font-size:14px}
 .ad{min-height:120px;margin:20px 0}
 .partner{font-size:15px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:12px 0}
+.buy{font-size:15px;margin:10px 0}
 footer{max-width:820px;margin:0 auto;padding:20px 16px 40px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 footer a{color:var(--mut)}
-@media print{header.top,footer,.row,.noprint,nav,.ad,.partner{display:none!important}body{background:#fff;color:#000}.tool,.step{border-color:#999}}
+@media print{header.top,footer,.row,.noprint,nav,.ad,.partner,.buy{display:none!important}body{background:#fff;color:#000}.tool,.step{border-color:#999}}
 `;
 
 const BRAND_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="13" y="1" width="6" height="19" rx="2" fill="#0b6b83"/><rect x="13" y="6" width="6" height="3" fill="#f2c14e"/><rect x="13" y="11" width="6" height="3" fill="#e2725b"/><rect x="13" y="16" width="6" height="3" fill="#7bc8a4"/><path d="M2 24c3-3 6-3 9 0s6 3 9 0 6-3 10 0v6H2z" fill="#6fcfe6"/></svg>';
@@ -82,6 +83,19 @@ export function partner(key, lead) {
   const p = MONEY.partners[key];
   if (!p || !/^https:\/\//.test(p.url || '')) return '';
   return `<p class="partner">${esc(lead)} <a href="${esc(p.url)}" rel="sponsored nofollow noopener" target="_blank" data-partner="${esc(key)}">${esc(p.name)}</a>. <span class="muted small">We may earn a commission if you buy. It never changes a dose.</span></p>`;
+}
+
+/**
+ * Plain Amazon search link for a generic product (never a brand). No affiliate tag yet.
+ * When the owner joins Amazon Associates, add `&tag=...` here AND add the
+ * "As an Amazon Associate I earn from qualifying purchases." line to buyLinks(): they go together.
+ */
+export const amazonSearch = (query) => `https://www.amazon.com/s?k=${encodeURIComponent(query).replace(/%20/g, '+')}`;
+
+/** A small "Where to buy" line. items: [[label, search query], ...] with generic product names only. */
+export function buyLinks(items) {
+  if (!items || !items.length) return '';
+  return `<p class="buy noprint">Where to buy: ${items.map(([label, q]) => `<a href="${esc(amazonSearch(q))}" rel="nofollow noopener" target="_blank">${esc(label)}</a>`).join(' · ')} <span class="muted small">(Amazon search)</span></p>`;
 }
 
 /** An ad slot, only when AdSense is switched on. Fixed height so the page does not jump. */

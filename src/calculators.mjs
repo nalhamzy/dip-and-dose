@@ -1,7 +1,7 @@
 // The eleven single calculators. Each page = a short answer-first intro, the tool, the maths in
 // plain words, a dose chart worked out by the same code the tool runs, and a few questions.
 import { SITE } from './config.mjs';
-import { SAFETY, adSlot, page, partner, table } from './layout.mjs';
+import { SAFETY, adSlot, buyLinks, page, partner, table } from './layout.mjs';
 import { C, L, SIZES, acid, both, calhypo, cards, crumbLd, crumbs, dryAcid, faqHtml, faqLd, liquid, n, us } from './parts.mjs';
 
 const T = C.targets({ sanitizer: 'chlorine', surface: 'plaster' });
@@ -45,6 +45,7 @@ ${table(['Pool', 'Water depth', 'Gallons'], [
     guides: ['/guides/hot-tub-volume-calculator/'],
   },
   {
+    buy: [['Pool salt', 'pool salt 40 lb'], ['Salt test strips', 'pool salt test strips']],
     slug: 'pool-salt-calculator', tool: 'salt', name: 'Pool salt', blurb: 'Pounds and bags to reach your target',
     title: 'Pool Salt Calculator: How Many Bags to Add',
     description: 'Enter your pool volume and current salt level to see how many pounds and 40 lb bags of salt to add, or how much water to replace if it is too high.',
@@ -68,6 +69,7 @@ ${table(['Pool', 'From 0', 'From 1,000', 'From 2,000', 'From 2,500', 'From 2,800
     guides: ['/guides/salt-chlorinator-size/', '/guides/salt-cell-not-making-chlorine/'],
   },
   {
+    buy: [['Liquid chlorine', 'liquid pool chlorine'], ['Cal-hypo', 'calcium hypochlorite pool shock'], ['Chlorine tablets', 'trichlor chlorine tablets 3 inch']],
     slug: 'pool-chlorine-calculator', tool: 'chlorine', name: 'Pool chlorine', blurb: 'Liquid, bleach, cal-hypo or dichlor',
     title: 'Pool Chlorine Calculator: How Much Chlorine to Add',
     description: 'See exactly how much liquid chlorine, bleach, cal-hypo or dichlor raises your pool to the right free chlorine level for its stabiliser reading.',
@@ -99,6 +101,7 @@ ${table(['Pool', '+1 ppm', '+2 ppm', '+3 ppm', '+5 ppm'], SIZES.map((g) => row(g
     guides: ['/guides/how-much-bleach-to-add-to-pool/', '/guides/hot-tub-chemical-chart/'],
   },
   {
+    buy: [['Liquid chlorine', 'liquid pool chlorine'], ['Cal-hypo shock', 'calcium hypochlorite pool shock']],
     slug: 'pool-shock-calculator', tool: 'shock', name: 'Pool shock', blurb: 'Shock level and the amount to reach it',
     title: 'Pool Shock Calculator: How Much Shock for Your Pool',
     description: 'Find the shock level for your pool from its stabiliser reading, and how much liquid chlorine or cal-hypo it takes to get there from where you are.',
@@ -123,6 +126,7 @@ ${table(['Stabiliser (CYA)', 'Shock level', 'Liquid 12.5% from 2 ppm, 10,000 gal
     guides: ['/guides/green-pool-water/', '/guides/pool-closing-chemicals/'],
   },
   {
+    buy: [['Muriatic acid', 'muriatic acid pool'], ['Dry acid', 'dry acid pool ph decreaser'], ['Soda ash', 'soda ash pool ph increaser']],
     slug: 'pool-ph-calculator', tool: 'ph', name: 'Pool pH', blurb: 'Acid to lower it, soda ash or borax to raise it',
     title: 'Pool pH Calculator: Acid or Soda Ash to Add',
     description: 'How much muriatic acid or dry acid lowers your pool pH, and how much soda ash or borax raises it, worked out from your alkalinity and stabiliser.',
@@ -149,6 +153,7 @@ ${table(['pH now', 'Alkalinity 60', 'Alkalinity 80', 'Alkalinity 100', 'Alkalini
     guides: ['/guides/how-to-raise-ph-in-pool/', '/guides/how-to-lower-ph-in-pool/'],
   },
   {
+    buy: [['Baking soda (sodium bicarbonate)', 'sodium bicarbonate pool alkalinity increaser'], ['Muriatic acid', 'muriatic acid pool']],
     slug: 'pool-alkalinity-calculator', tool: 'alkalinity', name: 'Pool alkalinity', blurb: 'Baking soda to raise it, acid to lower it',
     title: 'Pool Alkalinity Calculator: Baking Soda or Acid Dose',
     description: 'How much baking soda raises your pool total alkalinity, and how much acid lowers it, with what the acid will do to your pH on the way.',
@@ -173,6 +178,7 @@ ${table(['Pool', '−10 ppm', '−20 ppm', '−30 ppm', '−40 ppm'], SIZES.map(
     guides: ['/guides/how-to-lower-alkalinity-in-pool/', '/guides/how-to-raise-alkalinity-in-pool/'],
   },
   {
+    buy: [['Cyanuric acid (stabiliser)', 'cyanuric acid pool stabilizer']],
     slug: 'pool-stabilizer-calculator', tool: 'stabilizer', name: 'Pool stabiliser (CYA)', blurb: 'Cyanuric acid to add, or water to replace',
     title: 'Pool Stabilizer Calculator: Cyanuric Acid to Add',
     description: 'How much stabiliser (cyanuric acid, CYA) to add to reach your target, or how much water to replace when the level is too high.',
@@ -196,6 +202,7 @@ ${table(['Stabiliser now', 'To reach 50 ppm', 'To reach 40 ppm'], [70, 80, 100, 
     guides: ['/guides/how-to-lower-cyanuric-acid-in-pool/', '/guides/salt-cell-not-making-chlorine/', '/guides/pool-test-strips-chart/'],
   },
   {
+    buy: [['Calcium chloride', 'calcium chloride pool hardness increaser']],
     slug: 'calcium-hardness-calculator', tool: 'calcium', name: 'Calcium hardness', blurb: 'Calcium chloride to add, or water to replace',
     title: 'Pool Calcium Hardness Calculator: How Much to Add',
     description: 'How much calcium chloride raises your pool calcium hardness to the right level for plaster, vinyl or fiberglass, and what to do when it is too high.',
@@ -301,6 +308,7 @@ export function calcPage(c, titleOf) {
 <h1>${c.h1}</h1>
 <p class="lead">${c.lede}</p>
 <div class="tool" data-tool="${c.tool}"><noscript>This calculator needs JavaScript. The charts below give the same numbers.</noscript></div>
+${buyLinks(c.buy)}
 ${c.body()}
 ${adSlot()}
 ${faqHtml(c.faq)}

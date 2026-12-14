@@ -3,11 +3,12 @@
 //   tool     optional calculator to embed under the intro (a data-tool name from assets/app.js)
 //   body()   returns HTML; import chem.mjs / parts.mjs in the guide for worked numbers
 //   related  paths of pages to link at the end
+//   buy      optional [[label, search query], ...] for a small "Where to buy" line (generic names only)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SITE } from './config.mjs';
-import { SAFETY, adSlot, page } from './layout.mjs';
+import { SAFETY, adSlot, buyLinks, page } from './layout.mjs';
 import { cards, crumbLd, crumbs, faqHtml, faqLd } from './parts.mjs';
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'guides');
@@ -36,6 +37,7 @@ export function guidePage(g, titleOf) {
 <h1>${g.h1}</h1>
 <p class="lead">${g.lede}</p>
 ${g.tool ? `<div class="tool" data-tool="${g.tool}"><noscript>This calculator needs JavaScript.</noscript></div>` : ''}
+${buyLinks(g.buy)}
 ${g.body()}
 ${adSlot()}
 ${faqHtml(g.faq)}

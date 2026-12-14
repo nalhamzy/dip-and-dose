@@ -14,6 +14,7 @@ export default {
   card: 'Soda ash, borax or aeration, and what each does to alkalinity',
   lede: 'There are three ways up: soda ash, borax, or simply moving air through the water. Which is right depends on your total alkalinity, because each one moves it differently. Enter your numbers for the dose.',
   tool: 'ph',
+  buy: [['Soda ash', 'soda ash pool ph increaser']],
   body: () => `<h2>Pick the method by your alkalinity</h2>
 ${table(['Your readings', 'Use', 'Why'], [
     ['pH low, alkalinity low (under 60)', '<a href="/guides/how-to-raise-alkalinity-in-pool/">Baking soda</a> first', 'It fixes alkalinity and nudges pH up. Test pH again before adding anything else'],
