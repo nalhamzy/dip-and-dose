@@ -66,5 +66,5 @@ ${table(['If stabiliser is really', 'Chlorine floor', 'Dose up to', 'Shock level
     ['Why does my strip show high pH right after I shocked?', 'Very high chlorine bleaches the pH dye and the pad reads falsely high. Wait until free chlorine is at or under 10 ppm and test pH again before adding acid.'],
     ['What is the difference between total hardness and calcium hardness?', 'Total hardness is calcium plus magnesium. Calcium hardness is calcium alone, and it is the number pool balance depends on. If your strip says total hardness, the calcium figure is lower.'],
   ],
-  related: ['/', '/guides/pool-chemical-levels-chart/', '/guides/how-to-lower-cyanuric-acid-in-pool/', '/guides/how-to-lower-calcium-hardness-in-pool/'],
+  related: ['/', '/guides/pool-chemical-levels-chart/', '/guides/how-often-to-test-pool-water/', '/guides/how-to-lower-cyanuric-acid-in-pool/', '/guides/how-to-lower-calcium-hardness-in-pool/'],
 };

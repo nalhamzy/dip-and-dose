@@ -90,7 +90,7 @@ ${table(['Stabiliser (CYA)', 'Never below', 'Dose up to (added by hand)', 'Dose 
 <p>The 5% floor is the ratio a committee of pool-chemistry researchers recommended for the US model pool code in 2019 (stabiliser no more than 20 times free chlorine). <a href="/how-we-calculate/">Sources are on the maths page.</a></p>
 <h2>Chlorine chart: liquid 12.5% to raise free chlorine</h2>
 ${table(['Pool', '+1 ppm', '+2 ppm', '+3 ppm', '+5 ppm'], SIZES.map((g) => row(g, [1, 2, 3, 5].map((d) => us({ ml: C.chlorineDose(L(g), d, liquid).ml })))))}
-<p>Tablets (trichlor) dissolve over days, so they hold a level but cannot raise it today. They also add ${(C.chlorineById('trichlor-90').cya * 10).toFixed(1)} ppm of stabiliser for every 10 ppm of chlorine, which is how tablet-fed pools end up with too much. <a href="/pool-stabilizer-calculator/">Check your stabiliser</a> a few times a season.</p>`,
+<p>Tablets (trichlor) dissolve over days, so they hold a level but cannot raise it today. They also add ${(C.chlorineById('trichlor-90').cya * 10).toFixed(1)} ppm of stabiliser for every 10 ppm of chlorine, which is how tablet-fed pools end up with too much. <a href="/pool-stabilizer-calculator/">Check your stabiliser</a> a few times a season. For how many tablets your pool needs, see the <a href="/guides/how-many-chlorine-tablets-for-pool/">chlorine tablets chart</a>.</p>`,
     faq: [
       ['How much liquid chlorine do I add to a 10,000 gallon pool?', `${us({ ml: C.chlorineDose(L(10000), 1, liquid).ml })} of 12.5% liquid chlorine raises 10,000 gallons by 1 ppm, so a typical 3 ppm top-up is ${us({ ml: C.chlorineDose(L(10000), 3, liquid).ml })}.`],
       ['Is pool chlorine the same as bleach?', 'Liquid pool chlorine and plain household bleach are both sodium hypochlorite in water. Pool chlorine is stronger (10 to 12.5%) than bleach (5 to 7.5%). Use only plain, unscented bleach with no "splashless" or fabric additives, and dose by the strength on the label.'],
@@ -98,7 +98,7 @@ ${table(['Pool', '+1 ppm', '+2 ppm', '+3 ppm', '+5 ppm'], SIZES.map((g) => row(g
       ['How long after adding chlorine can I swim?', 'After a normal top-up, wait until the pump has mixed it in (about 30 minutes) and free chlorine tests at or under 10 ppm. After shocking, wait until it has fallen back to 10 ppm or below.'],
     ],
     related: ['pool-shock-calculator', 'pool-stabilizer-calculator', 'pool-ph-calculator'],
-    guides: ['/guides/how-much-bleach-to-add-to-pool/', '/guides/hot-tub-chemical-chart/'],
+    guides: ['/guides/how-much-bleach-to-add-to-pool/', '/guides/how-many-chlorine-tablets-for-pool/', '/guides/hot-tub-chemical-chart/'],
   },
   {
     buy: [['Liquid chlorine', 'liquid pool chlorine'], ['Cal-hypo shock', 'calcium hypochlorite pool shock']],
@@ -199,7 +199,7 @@ ${table(['Stabiliser now', 'To reach 50 ppm', 'To reach 40 ppm'], [70, 80, 100, 
       ['Is stabiliser the same as conditioner?', 'Yes. Stabiliser, conditioner and cyanuric acid (CYA) are the same chemical under different names.'],
     ],
     related: ['pool-chlorine-calculator', 'pool-shock-calculator', 'pool-salt-calculator'],
-    guides: ['/guides/how-to-lower-cyanuric-acid-in-pool/', '/guides/salt-cell-not-making-chlorine/', '/guides/pool-test-strips-chart/'],
+    guides: ['/guides/how-to-lower-cyanuric-acid-in-pool/', '/guides/how-many-chlorine-tablets-for-pool/', '/guides/salt-cell-not-making-chlorine/', '/guides/pool-test-strips-chart/'],
   },
   {
     buy: [['Calcium chloride', 'calcium chloride pool hardness increaser']],
@@ -273,7 +273,7 @@ ${table(['Pipe (schedule 40)', 'At 6 ft/s (suction)', 'At 8 ft/s (return)'], [['
       ['Is a bigger pump better?', 'No. Beyond the flow you need, a bigger pump only adds noise and electricity cost, and too much flow lowers how well the filter traps fine dirt.'],
     ],
     related: ['pool-volume-calculator', 'pool-heater-size-calculator', 'pool-salt-calculator'],
-    guides: ['/guides/salt-chlorinator-size/'],
+    guides: ['/guides/salt-chlorinator-size/', '/guides/pool-heat-pump-size/'],
   },
   {
     slug: 'pool-heater-size-calculator', tool: 'heater', name: 'Pool heater size', blurb: 'BTU needed and time to heat',
@@ -288,13 +288,14 @@ ${table(['Water surface', 'Rise 10 °F', 'Rise 15 °F', 'Rise 20 °F', 'Rise 25 
 <h2>How long will it take to heat up?</h2>
 <p>One BTU warms one pound of water by 1 °F, and a gallon weighs 8.34 lb. So warming 15,000 gallons by 10 °F takes ${n(15000 * 8.34 * 10)} BTU: about ${Math.round((15000 * 8.34 * 10) / 100000)} hours for a heater that delivers 100,000 BTU per hour, longer once you count the heat escaping from the surface while it runs. A cover makes the biggest difference of anything you can buy.</p>
 <h2>Gas heater or heat pump?</h2>
-<ul class="list"><li><b>Gas</b> heaters deliver their rated output in any weather and heat fast. They cost more to run. They suit pools heated now and then, and cold climates.</li><li><b>Heat pumps</b> move heat from the air, so they use far less energy, but their output is rated in warm air (about 80 °F) and falls as the air cools. Size up if you swim in spring and autumn. They suit pools kept warm all season.</li></ul>`,
+<ul class="list"><li><b>Gas</b> heaters deliver their rated output in any weather and heat fast. They cost more to run. They suit pools heated now and then, and cold climates.</li><li><b>Heat pumps</b> move heat from the air, so they use far less energy, but their output is rated in warm air (about 80 °F) and falls as the air cools. Size up if you swim in spring and autumn. They suit pools kept warm all season. <a href="/guides/pool-heat-pump-size/">Heat pump sizes in BTU and kW, with heat-up times</a>.</li></ul>`,
     faq: [
       ['What size heater do I need for a 15,000 gallon pool?', `It depends on the surface, not the gallons. A typical 15,000 gallon pool is about 14 × 28 ft, or 392 sq ft. For a 20 °F rise that is about ${n(C.heaterBtu({ sqft: 392, gallons: 0, riseF: 20 }).hold)} BTU per hour, so a 100,000 BTU unit is the nearest size up.`],
       ['Can a heater be too big?', 'For gas, a bigger heater just heats faster and costs more to buy; it does not use more gas for the same heating. For a heat pump, a larger unit also runs more efficiently in cool weather. The usual mistake is buying too small.'],
       ['How much does a pool cover save?', 'Most heat is lost from the surface through evaporation, and a cover stops most of that. Covering a heated pool whenever it is not in use typically cuts heating cost by half or more.'],
     ],
     related: ['pool-pump-size-calculator', 'pool-volume-calculator', 'lsi-calculator'],
+    guides: ['/guides/pool-heat-pump-size/'],
   },
 ];
 

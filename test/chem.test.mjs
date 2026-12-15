@@ -317,3 +317,33 @@ test('calcium from cal-hypo: the trade figure of 0.8 ppm per ppm of chlorine; li
   near(C.calciumFromChlorine(3, 30, C.chlorineById('calhypo-65')), 72, 1e-9, '3 ppm a day for 30 days');
   assert.equal(C.calciumFromChlorine(3, 30, C.chlorineById('liquid-12.5')), 0);
 });
+
+test('tablets: 7 days at 1 ppm in 10,000 gal is 7 x 1.5 oz of trichlor (Indiana chart), about 1.3 tablets of 8 oz', () => {
+  const tri = C.chlorineById('trichlor-90');
+  near(oz(C.TABLET_3IN_G), 8, 1e-9, 'tablet weight');
+  near(C.tabletsPerWeek(L10K, 1), (7 * 1.5) / 8, 0.03, 'tablets a week at 1 ppm a day');
+  near(C.tabletsPerWeek(L10K, 1) * C.TABLET_3IN_G, 7 * C.chlorineDose(L10K, 1, tri).g, 1e-6, 'same as the chlorine dose');
+  // the label's 1 tablet per 10,000 gal per week covers well under 1 ppm a day
+  near(C.ppmPerDayFromTablets(L10K, 1), 0.77, 0.01, 'one tablet a week');
+  near(C.ppmPerDayFromTablets(L10K, C.tabletsPerWeek(L10K, 3)), 3, 1e-9, 'round trip');
+  assert.equal(C.tabletsPerWeek(L10K, 0), 0);
+});
+
+test('stabiliser climb from tablets: 30 to 90 ppm at 3 ppm a day takes about 33 days (0.6 ppm per ppm, PHTA)', () => {
+  const tri = C.chlorineById('trichlor-90');
+  near(C.daysToCya(30, 90, 3, tri), 60 / (3 * 0.6), 0.6, '30 to 90');
+  assert.equal(C.daysToCya(90, 60, 3, tri), 0);
+  assert.equal(C.daysToCya(30, 90, 3, C.chlorineById('liquid-12.5')), Infinity);
+});
+
+test('chlorine days left: 4.5 ppm falls to a 2 ppm floor in 1.25 days at 2 ppm a day', () => {
+  near(C.chlorineDaysLeft(4.5, 2, 2), 1.25, 1e-9, 'days');
+  assert.equal(C.chlorineDaysLeft(1.5, 2, 2), 0);
+});
+
+test('heat-up time and units: 15,000 gal by 10 F at 100,000 BTU/h is 12.5 h; 1 kW = 3,412 BTU/h; 1 ton = 12,000', () => {
+  near(C.heatUpHours(15000, 10, 100000), 12.51, 0.01, 'hours');
+  near(C.heatUpHours(15000, 10, C.heaterBtu({ sqft: 0, gallons: 15000, riseF: 10, hours: 24 }).heatUp), 24, 1e-9, 'inverse of heaterBtu');
+  near(C.btuToKw(100000), 29.31, 0.01, 'kW');
+  near(C.btuToTons(120000), 10, 1e-9, 'tons');
+});

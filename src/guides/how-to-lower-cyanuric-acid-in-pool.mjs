@@ -57,5 +57,5 @@ ${table(['Each drain', 'Drains needed', 'Total water replaced'], [[`One drain of
     ['Does rain lower CYA?', 'Only when the pool overflows. Overflow carries away pool water and rain replaces it, which is a small partial drain. Rain that you pump out to the normal level does the same thing.'],
     ['How often should I test stabiliser?', 'About once a month in season, and every two weeks if you use tablets or dichlor. It moves slowly, so a monthly drop test shows the trend early.'],
   ],
-  related: ['/pool-stabilizer-calculator/', '/pool-chlorine-calculator/', '/guides/pool-test-strips-chart/', '/guides/green-pool-water/'],
+  related: ['/pool-stabilizer-calculator/', '/pool-chlorine-calculator/', '/guides/how-many-chlorine-tablets-for-pool/', '/guides/pool-test-strips-chart/', '/guides/green-pool-water/'],
 };

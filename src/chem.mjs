@@ -180,6 +180,35 @@ export const cyaFromChlorine = (ppmPerDay, days, product) => (ppmPerDay > 0 && d
 /** Calcium hardness (ppm as CaCO3) that a chlorine product adds while holding `ppmPerDay` of chlorine for `days`. 0 for products without calcium. */
 export const calciumFromChlorine = (ppmPerDay, days, product) => (ppmPerDay > 0 && days > 0 ? ppmPerDay * days * (product.ch || 0) : 0);
 
+/** Weight of one standard 3-inch trichlor tablet: 8 oz (half a pound), the size printed on most tubs. */
+export const TABLET_3IN_G = 8 * G_PER_OZ;
+
+/**
+ * Tablets a week to replace `ppmPerDay` of chlorine loss. Default: 8 oz trichlor tablets.
+ * It is the chlorine dose for 7 days of loss, divided by the weight of one tablet.
+ */
+export function tabletsPerWeek(liters, ppmPerDay, tabletG = TABLET_3IN_G, product = chlorineById('trichlor-90')) {
+  return ppmPerDay > 0 && tabletG > 0 ? (7 * ppmPerDay * liters) / 1000 / product.avail / tabletG : 0;
+}
+
+/** The chlorine a day (ppm) that a number of tablets a week supplies: tabletsPerWeek turned round. */
+export function ppmPerDayFromTablets(liters, perWeek, tabletG = TABLET_3IN_G, product = chlorineById('trichlor-90')) {
+  return perWeek > 0 && liters > 0 ? (perWeek * tabletG * product.avail * 1000) / liters / 7 : 0;
+}
+
+/**
+ * Days until a stabilised chlorine product, holding `ppmPerDay` of chlorine, takes stabiliser from
+ * `start` to `limit` ppm. 0 if it is already there; Infinity for products that add no stabiliser.
+ */
+export function daysToCya(start, limit, ppmPerDay, product) {
+  if (!(limit > start)) return 0;
+  const perDay = cyaFromChlorine(ppmPerDay, 1, product);
+  return perDay > 0 ? (limit - start) / perDay : Infinity;
+}
+
+/** Days before free chlorine falls from `fc` to `floor` at a loss of `ppmPerDay`. 0 if already at or under it. */
+export const chlorineDaysLeft = (fc, floor, ppmPerDay) => (fc > floor && ppmPerDay > 0 ? (fc - floor) / ppmPerDay : 0);
+
 // ---------------------------------------------------------------- pH (carbonate buffer model)
 
 /**
@@ -523,6 +552,14 @@ export const turnoverHours = (gallons, gpm) => gallons / (gpm * 60);
 export function heaterBtu({ sqft, gallons, riseF, hours = 24 }) {
   return { hold: sqft * riseF * 12, heatUp: (gallons * 8.34 * riseF) / hours };
 }
+
+/** Hours for a heater delivering `btuPerHour` to warm the whole pool by `riseF` (heat lost meanwhile not counted). */
+export const heatUpHours = (gallons, riseF, btuPerHour) => (btuPerHour > 0 && riseF > 0 ? (gallons * 8.34 * riseF) / btuPerHour : 0);
+
+/** One kilowatt is 3,412.14 BTU per hour; one ton of heating or cooling is 12,000 BTU per hour. */
+export const BTU_PER_KW = 3412.14;
+export const btuToKw = (btu) => btu / BTU_PER_KW;
+export const btuToTons = (btu) => btu / 12000;
 
 // ---------------------------------------------------------------- amounts as words
 
