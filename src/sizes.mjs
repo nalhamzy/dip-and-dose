@@ -71,10 +71,10 @@ export function sizePage(p) {
 <h1>How many gallons is a ${p.label} pool?</h1>
 <p class="lead">A ${p.label} pool (${p.dims}) holds about <b>${n(g)} gallons</b>, or ${n(L(g))} litres, ${where}.</p>
 ${table(head, rows, p.above ? 'Many charts quote the brim-full figure. The water is never that high, and doses worked out from it come out about a tenth too big.' : 'Average depth is the shallow end plus the deep end, divided by two.')}
-${twin ? `<p>A rectangular frame pool holds more than an oval with the same length and width, because an oval loses its corners: this one holds ${Math.round((p.main.gal / twin.main.gal - 1) * 100)}% more than a <a href="/pool-sizes/${twin.slug}/">${twin.label} pool</a> (${n(twin.gal)} gallons). Doses read off the oval's chart would be ${Math.round((1 - twin.main.gal / p.main.gal) * 100)}% too small.</p>\n` : ''}<p>The sum: ${sum} = ${n(p.main.gal)} gallons. Measure your own water depth if you can and use the <a href="/pool-volume-calculator/">volume calculator</a> for an exact figure.</p>
+${twin ? `<p>A rectangular frame pool holds more than an oval with the same length and width, because an oval loses its corners: this one holds ${Math.round((p.main.gal / twin.main.gal - 1) * 100)}% more than a <a href="/pool-sizes/${twin.slug}/">${twin.label} pool</a> (${n(twin.gal)} gallons). Doses read off the oval's chart would be ${Math.round((1 - twin.main.gal / p.main.gal) * 100)}% too small.</p>\n` : ''}<p>The sum: ${sum} = ${n(p.main.gal)} gallons. Measure your own water depth if you can and <a href="/pool-volume-calculator/">calculate your pool gallons</a> for an exact figure.</p>
 <p><a class="btn p" href="/#g=${g}">Use ${n(g)} gallons in the dosing plan</a></p>
 <h2>What a ${p.label} pool needs</h2>
-${table(['For ' + n(g) + ' gallons', 'Amount'], needs(p), 'Worked out for this volume. Test first: these are amounts per step, not a recipe to add all at once.', 'txt')}
+${table(['For ' + n(g) + ' gallons', 'Amount'], needs(p), 'Worked out for this volume. Other strengths and bigger steps: <a href="/pool-chlorine-calculator/">chlorine calculator</a>. Test first: these are amounts per step, not a recipe to add all at once.', 'txt')}
 ${partner('chem', 'Stocking up for the season?')}
 <h2>Pump and heater for this size</h2>
 ${table(['', 'Figure'], [

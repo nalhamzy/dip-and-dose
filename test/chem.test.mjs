@@ -138,6 +138,17 @@ test('volume: the shapes match the trade formulas', () => {
   near(C.volumeGallons({ shape: 'lshape', length: 20, width: 10, length2: 10, width2: 8, shallow: 5 }), 280 * 5 * 7.48, 10, 'L');
 });
 
+test('chlorine: the hand formulas printed on the chlorine page give the same dose as the engine', () => {
+  for (const [gal, ppm] of [[15000, 3.5], [8000, 2], [30000, 5]]) {
+    for (const p of C.CHLORINE.filter((x) => x.form === 'liquid')) {
+      near(C.chlorineDose(C.galToL(gal), ppm, p).ml / C.ML_PER_FLOZ, gal * ppm * 128 / (10000 * p.trade), 0.01);
+    }
+    const p = C.chlorineById('calhypo-68');
+    const lb = gal * ppm * 8.34 / 1e6 / p.avail;
+    near(C.chlorineDose(C.galToL(gal), ppm, p).g / C.G_PER_LB, lb, lb * 0.002);
+  }
+});
+
 test('drain share: halving a level takes half the water', () => {
   assert.equal(C.drainShare(100, 50), 0.5);
   assert.equal(C.drainShare(40, 50), 0);

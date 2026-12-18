@@ -8,35 +8,62 @@ const T = C.targets({ sanitizer: 'chlorine', surface: 'plaster' });
 const TS = C.targets({ sanitizer: 'salt', surface: 'plaster' });
 const row = (gal, cells) => [`${n(gal)} gal`, ...cells];
 
+// Worked examples. Sizes are picked by hand; every gallon and dose comes from chem.mjs.
+const VOL = {
+  rect: { shape: 'rectangle', length: 32, width: 16, shallow: 3, deep: 6 },
+  round: { shape: 'round', diameter: 24, shallow: 4 },
+  oval: { shape: 'oval', length: 30, width: 15, shallow: 4 },
+  kidney: { shape: 'kidney', length: 30, width: 16, width2: 12, shallow: 3, deep: 6 },
+  lshape: { shape: 'lshape', length: 30, width: 15, length2: 12, width2: 10, shallow: 3, deep: 5 },
+};
+const gal = (s) => n(C.volumeGallons(s));
+/** An "oval" with straight sides and half-round ends: a rectangle plus a circle. */
+const straightOval = (length, width, shallow) => C.volumeGallons({ shape: 'rectangle', length: length - width, width, shallow }) + C.volumeGallons({ shape: 'round', diameter: width, shallow });
+const DOSE = { gal: 15000, now: 1, cya: 40 };
+const doseTo = C.targets({ sanitizer: 'chlorine' }, DOSE.cya).fc.aim;
+const doseOf = (p, g = DOSE.gal, ppm = doseTo - DOSE.now) => { const d = C.chlorineDose(L(g), ppm, p); return p.form === 'liquid' ? { ml: d.ml } : { g: d.g }; };
+
 export const CALCS = [
   {
-    slug: 'pool-volume-calculator', tool: 'volume', name: 'Pool volume', blurb: 'Gallons from the shape and size',
-    title: 'Pool Volume Calculator: Gallons for Any Pool Shape',
-    description: 'Work out how many gallons your pool holds from its shape, size and water depth. Rectangle, round, oval, kidney and L-shape, in feet or metres.',
-    h1: 'Pool volume calculator',
-    lede: 'Every dose starts with the volume. Pick the shape, enter the size and the depth of the water, and save the answer: the other calculators here will use it.',
-    body: () => `<h2>How the volume is worked out</h2>
-<p>Volume is the water surface area times the average water depth. One cubic foot of water is 7.48 US gallons.</p>
-${table(['Shape', 'Gallons'], [
-    ['Rectangle', 'length × width × average depth × 7.48'],
-    ['Round', 'diameter × diameter × depth × 5.87'],
-    ['Oval', 'length × width × depth × 5.87'],
-    ['Kidney', '(wide end + narrow end) × length × 0.45 × average depth × 7.48'],
-    ['L-shape', 'work out each rectangle and add them'],
-  ], 'All sizes in feet. 5.87 is 7.48 × π ÷ 4. Many charts round it to 5.9.', 'txt')}
+    slug: 'pool-volume-calculator', tool: 'volume', updated: '2026-12-18', name: 'Pool volume', blurb: 'Gallons from the shape and size',
+    title: 'How to Calculate Pool Gallons: Pool Volume Calculator',
+    description: 'Length × width × average depth × 7.48 = pool gallons. Calculator, formulas and worked examples for rectangle, round, oval, kidney and L-shaped pools.',
+    h1: 'How to calculate pool gallons',
+    lede: 'Multiply length × width × average water depth, all in feet, then by 7.48. For a round or oval pool multiply by 5.87 instead. Or enter your sizes here and let the calculator do it.',
+    body: () => `<h2>Pool gallons formula for each shape</h2>
+<p>Volume is the water surface area times the average water depth. One cubic foot of water is 7.48 US gallons, so cubic feet × 7.48 gives gallons.</p>
+${table(['Shape', 'Formula (sizes in feet)', 'Worked example', 'Gallons'], [
+    ['Rectangle', 'length × width × average depth × 7.48', '32 × 16 × 4.5 × 7.48', gal(VOL.rect)],
+    ['Round', 'diameter × diameter × depth × 5.87', '24 × 24 × 4 × 5.87', gal(VOL.round)],
+    ['Oval', 'length × width × depth × 5.87', '30 × 15 × 4 × 5.87', gal(VOL.oval)],
+    ['Kidney', '(wide end + narrow end) × length × 0.45 × average depth × 7.48', '(16 + 12) × 30 × 0.45 × 4.5 × 7.48', gal(VOL.kidney)],
+    ['L-shape', 'both rectangles added, × average depth × 7.48', '(30 × 15 + 12 × 10) × 4 × 7.48', gal(VOL.lshape)],
+  ], '5.87 is 7.48 × π ÷ 4. Many charts round the two numbers to 7.5 and 5.9, which changes the answer by less than 1%. The gallons here use the unrounded numbers.', 'txt')}
+<h2>How to calculate pool gallons, step by step</h2>
+<ol class="list"><li><b>Measure the water, not the pool.</b> Length and width at the waterline, in feet.</li>
+<li><b>Measure the water depth at both ends.</b> Hold a pole straight down and read the water line.</li>
+<li><b>Average the depth:</b> (shallow + deep) ÷ 2. A pool from 3 ft to 6 ft averages 4.5 ft.</li>
+<li><b>Multiply:</b> length × width × average depth gives cubic feet.</li>
+<li><b>Times 7.48</b> gives gallons. A 16 × 32 ft pool, 3 to 6 ft deep, is 32 × 16 × 4.5 = ${n(32 * 16 * 4.5)} cubic feet, or ${gal(VOL.rect)} gallons.</li></ol>
+<h2>Quick table: gallons by size and average depth</h2>
+${table(['Rectangle', ...[3.5, 4, 4.5, 5, 5.5].map((d) => `${d} ft`)], [[10, 20], [12, 24], [14, 28], [15, 30], [16, 32], [18, 36], [20, 40]].map(([w, l]) => [`${w} × ${l} ft`, ...[3.5, 4, 4.5, 5, 5.5].map((d) => gal({ shape: 'rectangle', length: l, width: w, shallow: d }))]))}
+${table(['Round', ...[42, 46, 48].map((d) => `${d} in of water`)], [12, 15, 18, 21, 24, 27, 30].map((d) => [`${d} ft`, ...[42, 46, 48].map((inch) => gal({ shape: 'round', diameter: d, shallow: inch / 12 }))]), 'See <a href="/pool-sizes/">every standard size</a>, with its salt, chlorine, pump and heater figures.')}
+<h2>Getting the depth right</h2>
 <p><b>Average depth</b> is the shallow end plus the deep end, divided by two. That is exact for a floor with an even slope and close enough for most others. If your pool has a short deep hopper and a long shallow shelf, measure the depth in a few places and average them.</p>
 <p><b>Use the water depth, not the wall height.</b> A 52-inch above-ground wall usually holds about 46 inches of water. Using the wall height overstates the volume by about a tenth, and every dose after that is a tenth too big.</p>
-<h2>Common pool sizes</h2>
-${table(['Pool', 'Water depth', 'Gallons'], [
-    ['15 ft round', '46 in', n(C.volumeGallons({ shape: 'round', diameter: 15, shallow: 46 / 12 }))],
-    ['18 ft round', '46 in', n(C.volumeGallons({ shape: 'round', diameter: 18, shallow: 46 / 12 }))],
-    ['24 ft round', '46 in', n(C.volumeGallons({ shape: 'round', diameter: 24, shallow: 46 / 12 }))],
-    ['15 × 30 ft oval', '46 in', n(C.volumeGallons({ shape: 'oval', length: 30, width: 15, shallow: 46 / 12 }))],
-    ['12 × 24 ft rectangle', '3 to 5 ft', n(C.volumeGallons({ shape: 'rectangle', length: 24, width: 12, shallow: 3, deep: 5 }))],
-    ['16 × 32 ft rectangle', '3 to 6 ft', n(C.volumeGallons({ shape: 'rectangle', length: 32, width: 16, shallow: 3, deep: 6 }))],
-    ['20 × 40 ft rectangle', '3 to 8 ft', n(C.volumeGallons({ shape: 'rectangle', length: 40, width: 20, shallow: 3, deep: 8 }))],
-  ], 'See <a href="/pool-sizes/">every standard size</a> with its chemical amounts.')}`,
+<p><b>Inches to feet:</b> divide by 12. The formulas need feet, so 46 inches of water is 3.83, not 4.6.</p>
+${table(['Inches of water', ...[36, 40, 42, 44, 46, 48, 50, 54].map(String)], [['Feet', ...[36, 40, 42, 44, 46, 48, 50, 54].map((x) => (x / 12).toFixed(2))]])}
+<h2>Oval pools with straight sides</h2>
+<p>The oval formula is for a true ellipse. If your pool has two straight sides and half-round ends, it holds more. Work it out as a rectangle plus a circle: the rectangle is (length − width) × width, and the circle is as wide as the pool. At 15 × 30 ft with 4 ft of water that is ${n(straightOval(30, 15, 4))} gallons against ${gal(VOL.oval)} for an ellipse, ${Math.round((straightOval(30, 15, 4) / C.volumeGallons(VOL.oval) - 1) * 100)}% more. That is why some charts multiply an oval by 6.7 instead of 5.9.</p>
+<h2>Odd shapes, or no way to measure</h2>
+<ul class="list"><li><b>Freeform:</b> split it into rectangles and circles, work out each and add them.</li>
+<li><b>Read the water meter</b> before and after a fill. Most US meters read in gallons or cubic feet (× 7.48).</li>
+<li><b>Use a chlorine test:</b> add a measured dose of liquid chlorine after dark, let the pump mix it, and see how far free chlorine rises. In 10,000 gallons, half a gallon of 12.5% liquid raises it by ${+C.chlorineRise(L(10000), { ml: 64 * C.ML_PER_FLOZ }, liquid).toFixed(1)} ppm; in 20,000 gallons, by ${+C.chlorineRise(L(20000), { ml: 64 * C.ML_PER_FLOZ }, liquid).toFixed(1)} ppm. It is only as exact as your test, so treat it as a check. The <a href="/guides/hot-tub-volume-calculator/">hot tub volume guide</a> shows the method.</li></ul>
+<h2>What to do with the number</h2>
+<p>Save it in the calculator above and every dose here uses it: start with the <a href="/pool-chlorine-calculator/">chlorine calculator</a>, the <a href="/pool-salt-calculator/">salt calculator</a>, or the <a href="/">full dosing plan</a> from one water test.</p>`,
     faq: [
+      ['How many gallons is a 16 × 32 pool?', `With a floor from 3 to 6 ft (4.5 ft average) about ${gal(VOL.rect)} gallons. At 3 to 8 ft (5.5 ft average) it is about ${gal({ ...VOL.rect, deep: 8 })}.`],
+      ['Why multiply by 7.48?', 'Length × width × depth in feet gives cubic feet, and one cubic foot holds 7.48 US gallons. For litres, measure in metres and multiply cubic metres by 1,000.'],
       ['How many gallons is my pool if I do not know the depth?', 'Measure it: hold a tape or a marked pole straight down at the shallow end and at the deep end, read the water line, and average the two. Guessing the depth is the most common reason doses come out wrong.'],
       ['How accurate does the volume need to be?', 'Within about 10% is fine. Chemical doses are forgiving at that level, and you test again after every addition anyway. A way to check it: add a measured dose of salt or liquid chlorine, test the rise, and compare it with what the calculator predicted.'],
       ['How many litres is that?', 'One US gallon is 3.785 litres, so a 15,000 gallon pool holds about 56,800 litres. Switch the calculator to Metric to enter metres and get litres.'],
@@ -70,12 +97,21 @@ ${table(['Pool', 'From 0', 'From 1,000', 'From 2,000', 'From 2,500', 'From 2,800
   },
   {
     buy: [['Liquid chlorine', 'liquid pool chlorine'], ['Cal-hypo', 'calcium hypochlorite pool shock'], ['Chlorine tablets', 'trichlor chlorine tablets 3 inch']],
-    slug: 'pool-chlorine-calculator', tool: 'chlorine', name: 'Pool chlorine', blurb: 'Liquid, bleach, cal-hypo or dichlor',
-    title: 'Pool Chlorine Calculator: How Much Chlorine to Add',
-    description: 'See exactly how much liquid chlorine, bleach, cal-hypo or dichlor raises your pool to the right free chlorine level for its stabiliser reading.',
+    slug: 'pool-chlorine-calculator', tool: 'chlorine', updated: '2026-12-18', name: 'Pool chlorine', blurb: 'Liquid, bleach, cal-hypo or dichlor',
+    title: 'Pool Chlorine Calculator: Dosage by Pool Size and PPM',
+    description: 'Chlorine dosing calculator for pools: enter gallons and ppm to get the dose of liquid chlorine, bleach, cal-hypo or dichlor, with charts and the formula.',
     h1: 'Pool chlorine calculator',
-    lede: 'Enter the volume and your free chlorine reading. Add your stabiliser (CYA) reading too and the calculator sets the target for you, because the right chlorine level depends on it.',
-    body: () => `<h2>How the chlorine dose is worked out</h2>
+    lede: 'Enter your gallons and your free chlorine reading to get the dose of liquid chlorine, bleach, cal-hypo or dichlor. Add your stabiliser (CYA) reading and the calculator sets the right target for you.',
+    body: () => `<h2>Chlorine dosage chart: to raise free chlorine by 1 ppm</h2>
+${table(['Pool', 'Liquid 12.5%', 'Liquid 10%', 'Bleach 6%', 'Cal-hypo 68%', 'Dichlor 56%'], SIZES.map((g) => row(g, ['liquid-12.5', 'liquid-10', 'bleach-6', 'calhypo-68', 'dichlor-56'].map((id) => us(doseOf(C.chlorineById(id), g, 1))))), 'Multiply by the ppm you want to add. Solids are by weight: use a scale, not a cup.')}
+<h2>A worked example</h2>
+<p>A ${n(DOSE.gal)} gallon pool tests at ${DOSE.now} ppm free chlorine with ${DOSE.cya} ppm stabiliser. The dose target for that stabiliser is ${doseTo} ppm, so it needs ${doseTo} − ${DOSE.now} = ${doseTo - DOSE.now} ppm. Any one of these does it:</p>
+${table(['Product', 'Dose'], C.CHLORINE.filter((p) => p.id !== 'trichlor-90').map((p) => [p.name, us(doseOf(p))]), 'Pick one. Never mix two kinds of chlorine, in the water or in a bucket.', 'txt')}
+<h2>The chlorine dosing formula</h2>
+<ul class="list"><li><b>Liquid chlorine or bleach:</b> fluid ounces = gallons × ppm to add × 128 ÷ (10,000 × the % on the label). One gallon is 128 fluid ounces.</li>
+<li><b>Granules:</b> pounds = gallons × ppm to add × 8.34 ÷ 1,000,000 ÷ available chlorine (0.68 for a 68% product). A gallon of water weighs 8.34 lb.</li></ul>
+<p>For the example above with 12.5% liquid: ${n(DOSE.gal)} × ${doseTo - DOSE.now} × 128 ÷ (10,000 × 12.5) = ${n(doseOf(liquid).ml / C.ML_PER_FLOZ)} fluid ounces, or ${us(doseOf(liquid))}.</p>
+<h2>What each chlorine product adds</h2>
 <p>One gallon of 12.5% liquid chlorine raises 10,000 gallons by 12.5 ppm. Everything else follows from the strength on the label: weaker liquid needs more, and granules are dosed by weight from their available chlorine.</p>
 ${table(['To raise 10,000 gal by 1 ppm', 'Amount', 'What else it adds'], C.CHLORINE.filter((p) => p.id !== 'trichlor-90').map((p) => {
     const d = C.chlorineDose(L(10000), 1, p);
@@ -89,15 +125,23 @@ ${table(['Stabiliser (CYA)', 'Never below', 'Dose up to (added by hand)', 'Dose 
   }), 'The floor is 5% of the stabiliser reading, and never under 2 ppm once there is stabiliser in the water. The dose target sits above the floor so the level does not dip under it before your next test. Keep it at or under 10 ppm for swimming.')}
 <p>The 5% floor is the ratio a committee of pool-chemistry researchers recommended for the US model pool code in 2019 (stabiliser no more than 20 times free chlorine). <a href="/how-we-calculate/">Sources are on the maths page.</a></p>
 <h2>Chlorine chart: liquid 12.5% to raise free chlorine</h2>
-${table(['Pool', '+1 ppm', '+2 ppm', '+3 ppm', '+5 ppm'], SIZES.map((g) => row(g, [1, 2, 3, 5].map((d) => us({ ml: C.chlorineDose(L(g), d, liquid).ml })))))}
+${table(['Pool', '+2 ppm', '+3 ppm', '+4 ppm', '+5 ppm'], SIZES.map((g) => row(g, [2, 3, 4, 5].map((d) => us({ ml: C.chlorineDose(L(g), d, liquid).ml })))), 'Going higher to clear algae? That is a shock dose: use the <a href="/pool-shock-calculator/">shock calculator</a>.')}
+<h2>Metric chlorine dosage: to raise free chlorine by 1 ppm (1 mg/L)</h2>
+${table(['Pool', 'Liquid 12.5%', 'Liquid 10%', 'Cal-hypo 68%', 'Dichlor 56%'], [10, 25, 40, 50, 75, 100].map((m3) => [`${m3} m³ (${n(m3 * 1000)} L)`, ...['liquid-12.5', 'liquid-10', 'calhypo-68', 'dichlor-56'].map((id) => C.fmtAmount(doseOf(C.chlorineById(id), C.lToGal(m3 * 1000), 1), true))]))}
+<h2>How to add the dose</h2>
+<ol class="list"><li>Test free chlorine and stabiliser. Not sure of the gallons? <a href="/pool-volume-calculator/">Calculate your pool gallons</a> first: a wrong volume makes every dose wrong.</li>
+<li>In the evening, with the pump running, pour liquid chlorine slowly in front of a return jet. Pre-dissolve granules in a bucket of pool water if you have a vinyl liner: water in the bucket first, then the granules.</li>
+<li>Let the pump run for about 30 minutes, keep swimmers out until it has mixed, and test again.</li>
+<li>Top up only if the test says so.</li></ol>
 <p>Tablets (trichlor) dissolve over days, so they hold a level but cannot raise it today. They also add ${(C.chlorineById('trichlor-90').cya * 10).toFixed(1)} ppm of stabiliser for every 10 ppm of chlorine, which is how tablet-fed pools end up with too much. <a href="/pool-stabilizer-calculator/">Check your stabiliser</a> a few times a season. For how many tablets your pool needs, see the <a href="/guides/how-many-chlorine-tablets-for-pool/">chlorine tablets chart</a>.</p>`,
     faq: [
       ['How much liquid chlorine do I add to a 10,000 gallon pool?', `${us({ ml: C.chlorineDose(L(10000), 1, liquid).ml })} of 12.5% liquid chlorine raises 10,000 gallons by 1 ppm, so a typical 3 ppm top-up is ${us({ ml: C.chlorineDose(L(10000), 3, liquid).ml })}.`],
+      ['How many ppm of chlorine does a gallon add?', `One gallon of 12.5% liquid chlorine adds ${+C.chlorineRise(L(10000), { ml: 128 * C.ML_PER_FLOZ }, liquid).toFixed(1)} ppm to 10,000 gallons, ${+C.chlorineRise(L(15000), { ml: 128 * C.ML_PER_FLOZ }, liquid).toFixed(1)} ppm to 15,000 and ${+C.chlorineRise(L(20000), { ml: 128 * C.ML_PER_FLOZ }, liquid).toFixed(2)} ppm to 20,000.`],
       ['Is pool chlorine the same as bleach?', 'Liquid pool chlorine and plain household bleach are both sodium hypochlorite in water. Pool chlorine is stronger (10 to 12.5%) than bleach (5 to 7.5%). Use only plain, unscented bleach with no "splashless" or fabric additives, and dose by the strength on the label.'],
       ['When is the best time to add chlorine?', 'In the evening, with the pump running. Sunlight destroys unprotected chlorine within hours, so an evening dose gets a full night to work.'],
       ['How long after adding chlorine can I swim?', 'After a normal top-up, wait until the pump has mixed it in (about 30 minutes) and free chlorine tests at or under 10 ppm. After shocking, wait until it has fallen back to 10 ppm or below.'],
     ],
-    related: ['pool-shock-calculator', 'pool-stabilizer-calculator', 'pool-ph-calculator'],
+    related: ['pool-volume-calculator', 'pool-shock-calculator', 'pool-stabilizer-calculator', 'pool-ph-calculator'],
     guides: ['/guides/how-much-bleach-to-add-to-pool/', '/guides/how-many-chlorine-tablets-for-pool/', '/guides/hot-tub-chemical-chart/'],
   },
   {
@@ -318,7 +362,7 @@ ${['volume', 'pump', 'heater'].includes(c.tool) ? '' : SAFETY}
 ${cards([['/', 'Full dosing plan', 'Type in a whole test, get every dose in order'], ...related])}
 ${c.guides && titleOf ? `<h2>Guides</h2>\n${cards(c.guides.map((href) => [href, ...titleOf(href)]))}` : ''}`;
   return {
-    path, title: c.title, description: c.description,
+    path, title: c.title, description: c.description, updated: c.updated,
     html: page({
       path, title: c.title, description: c.description, body, nav: '/calculators/', tool: true,
       jsonld: { '@context': 'https://schema.org', '@graph': [

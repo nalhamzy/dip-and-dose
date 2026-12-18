@@ -82,7 +82,7 @@ export async function build({ out = path.join(ROOT, 'dist'), quiet = false } = {
   write(`${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
   write('manifest.webmanifest', JSON.stringify({ name: SITE.name, short_name: SITE.name, start_url: '/', display: 'standalone', background_color: '#f6fafb', theme_color: '#0b6b83', icons: [{ src: '/assets/icon-180.png', sizes: '180x180', type: 'image/png' }, { src: '/assets/icon.svg', sizes: 'any', type: 'image/svg+xml' }] }));
-  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((pg) => `  <url><loc>${SITE.url}${pg.path}</loc><lastmod>${pg.published || CHECKED}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((pg) => `  <url><loc>${SITE.url}${pg.path}</loc><lastmod>${pg.updated || pg.published || CHECKED}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 
   log(`built ${pages.length} pages (${CALCS.length} calculators, ${POOLS.length} pool sizes, ${guides.length} guides); css ${cssBytes} B`);
   return { ok: true, problems, pages, guides };

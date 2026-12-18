@@ -106,6 +106,7 @@ const TOOLS = {
         s.deep = v.deep === '' ? null : num(v.deep) * k;
         const res = el.querySelector('.res');
         if (!need(...dims[shape].map((d) => s[d]), s.shallow) || (s.deep !== null && !ok(s.deep))) { res.innerHTML = '<p class="muted">Enter the size and the water depth.</p>'; return; }
+        if (!M() && Math.max(s.shallow, s.deep || 0) >= 20) { const d = Math.max(s.shallow, s.deep || 0); res.innerHTML = `<p class="warn">Enter the depth in feet. If you measured ${d} inches, that is <b>${(d / 12).toFixed(2)}</b> feet.</p>`; return; }
         const gal = C.volumeGallons(s), area = C.surfaceSqFt(s);
         if (!(gal > 0)) { res.innerHTML = '<p class="muted">Enter the size and the water depth.</p>'; return; }
         res.innerHTML = `${headline(`${C.fmtInt(gal)} gallons`, `${C.fmtInt(C.galToL(gal))} litres · water surface ${C.fmtInt(M() ? area / 10.7639 : area)} ${M() ? 'm²' : 'sq ft'}`)}
