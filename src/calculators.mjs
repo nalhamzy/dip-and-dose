@@ -97,7 +97,7 @@ ${table(['Pool', 'From 0', 'From 1,000', 'From 2,000', 'From 2,500', 'From 2,800
   },
   {
     buy: [['Liquid chlorine', 'liquid pool chlorine'], ['Cal-hypo', 'calcium hypochlorite pool shock'], ['Chlorine tablets', 'trichlor chlorine tablets 3 inch']],
-    slug: 'pool-chlorine-calculator', tool: 'chlorine', updated: '2026-12-18', name: 'Pool chlorine', blurb: 'Liquid, bleach, cal-hypo or dichlor',
+    slug: 'pool-chlorine-calculator', tool: 'chlorine', updated: '2026-12-20', name: 'Pool chlorine', blurb: 'Liquid, bleach, cal-hypo or dichlor',
     title: 'Pool Chlorine Calculator: Dosage by Pool Size and PPM',
     description: 'Chlorine dosing calculator for pools: enter gallons and ppm to get the dose of liquid chlorine, bleach, cal-hypo or dichlor, with charts and the formula.',
     h1: 'Pool chlorine calculator',
@@ -128,6 +128,7 @@ ${table(['Stabiliser (CYA)', 'Never below', 'Dose up to (added by hand)', 'Dose 
 ${table(['Pool', '+2 ppm', '+3 ppm', '+4 ppm', '+5 ppm'], SIZES.map((g) => row(g, [2, 3, 4, 5].map((d) => us({ ml: C.chlorineDose(L(g), d, liquid).ml })))), 'Going higher to clear algae? That is a shock dose: use the <a href="/pool-shock-calculator/">shock calculator</a>.')}
 <h2>Metric chlorine dosage: to raise free chlorine by 1 ppm (1 mg/L)</h2>
 ${table(['Pool', 'Liquid 12.5%', 'Liquid 10%', 'Cal-hypo 68%', 'Dichlor 56%'], [10, 25, 40, 50, 75, 100].map((m3) => [`${m3} m³ (${n(m3 * 1000)} L)`, ...['liquid-12.5', 'liquid-10', 'calhypo-68', 'dichlor-56'].map((id) => C.fmtAmount(doseOf(C.chlorineById(id), C.lToGal(m3 * 1000), 1), true))]))}
+<p>In Australia the label gives the strength in g/L or g/kg instead of a percentage. The <a href="/guides/pool-chlorine-calculator-australia/">pool chlorine calculator for Australia</a> takes that number and works in litres, millilitres and grams.</p>
 <h2>How to add the dose</h2>
 <ol class="list"><li>Test free chlorine and stabiliser. Not sure of the gallons? <a href="/pool-volume-calculator/">Calculate your pool gallons</a> first: a wrong volume makes every dose wrong.</li>
 <li>In the evening, with the pump running, pour liquid chlorine slowly in front of a return jet. Pre-dissolve granules in a bucket of pool water if you have a vinyl liner: water in the bucket first, then the granules.</li>
@@ -142,7 +143,7 @@ ${table(['Pool', 'Liquid 12.5%', 'Liquid 10%', 'Cal-hypo 68%', 'Dichlor 56%'], [
       ['How long after adding chlorine can I swim?', 'After a normal top-up, wait until the pump has mixed it in (about 30 minutes) and free chlorine tests at or under 10 ppm. After shocking, wait until it has fallen back to 10 ppm or below.'],
     ],
     related: ['pool-volume-calculator', 'pool-shock-calculator', 'pool-stabilizer-calculator', 'pool-ph-calculator'],
-    guides: ['/guides/how-much-bleach-to-add-to-pool/', '/guides/how-many-chlorine-tablets-for-pool/', '/guides/hot-tub-chemical-chart/'],
+    guides: ['/guides/pool-chlorine-calculator-australia/', '/guides/how-much-bleach-to-add-to-pool/', '/guides/how-many-chlorine-tablets-for-pool/', '/guides/hot-tub-chemical-chart/'],
   },
   {
     buy: [['Liquid chlorine', 'liquid pool chlorine'], ['Cal-hypo shock', 'calcium hypochlorite pool shock']],

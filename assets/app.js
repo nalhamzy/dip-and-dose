@@ -7,7 +7,15 @@ const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
-const pool = { gallons: '', sanitizer: 'chlorine', surface: 'plaster', metric: false, ...store.get('dd.pool', {}) };
+/** First visit: start in litres where pools are sold in litres (by browser region, or an Australian or New Zealand clock). */
+const startMetric = () => {
+  try {
+    if (/^(Australia\/|Pacific\/Auckland)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) return true;
+    const region = new Intl.Locale(navigator.language).region;
+    return !!region && !['US', 'CA', 'PR', 'GU', 'VI', 'LR', 'MM'].includes(region);
+  } catch { return false; }
+};
+const pool = { gallons: '', sanitizer: 'chlorine', surface: 'plaster', metric: startMetric(), ...store.get('dd.pool', {}) };
 const savePool = () => store.set('dd.pool', pool);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -18,6 +26,8 @@ const amt = (a) => C.fmtAmount(a, M());
 const volUnit = () => (M() ? 'litres' : 'gallons');
 const showVol = (gal) => (ok(gal) && gal > 0 ? String(Math.round(M() ? C.galToL(gal) : gal)) : '');
 const readVol = (v) => (M() ? C.lToGal(num(v)) : num(v));
+/** A limit of so many pounds per 10,000 gallons, in the units on screen. */
+const perTenK = (lb) => (M() ? `${C.fmtWeight((lb * C.G_PER_LB * 10000) / C.galToL(10000), true)} per 10,000 litres` : `${lb} lb per 10,000 gallons`);
 const volWords = (gal) => (M() ? `${C.fmtInt(C.galToL(gal))} L` : `${C.fmtInt(gal)} gal`);
 const tempUnit = () => (M() ? '°C' : '°F');
 const readTempF = (v) => (M() ? C.cToF(num(v)) : num(v));
@@ -54,7 +64,7 @@ function optionList(opts, gal) {
 function mount(el, def) {
   const draw = (keep = {}) => {
     const fields = def.fields();
-    el.innerHTML = `<div class="row" style="margin:0 0 8px;justify-content:space-between"><h2>${esc(def.title)}</h2>${unitToggle()}</div>
+    el.innerHTML = `<div class="row" style="margin:0 0 8px;justify-content:space-between"><h2>${esc(def.title)}</h2>${def.metricOnly ? '' : unitToggle()}</div>
 <div class="fields">${fields.map((f) => field({ ...f, value: keep[f.id] ?? f.value })).join('')}</div>${def.noVolHelp ? '' : volHelp()}
 <div class="res" aria-live="polite"></div>`;
     const read = () => Object.fromEntries(fields.map((f) => [f.id, el.querySelector(`#${f.id}`).value]));
@@ -109,7 +119,7 @@ const TOOLS = {
         if (!M() && Math.max(s.shallow, s.deep || 0) >= 20) { const d = Math.max(s.shallow, s.deep || 0); res.innerHTML = `<p class="warn">Enter the depth in feet. If you measured ${d} inches, that is <b>${(d / 12).toFixed(2)}</b> feet.</p>`; return; }
         const gal = C.volumeGallons(s), area = C.surfaceSqFt(s);
         if (!(gal > 0)) { res.innerHTML = '<p class="muted">Enter the size and the water depth.</p>'; return; }
-        res.innerHTML = `${headline(`${C.fmtInt(gal)} gallons`, `${C.fmtInt(C.galToL(gal))} litres · water surface ${C.fmtInt(M() ? area / 10.7639 : area)} ${M() ? 'm²' : 'sq ft'}`)}
+        res.innerHTML = `${headline(M() ? `${C.fmtInt(C.galToL(gal))} litres` : `${C.fmtInt(gal)} gallons`, `${M() ? `${C.fmtInt(gal)} US gallons` : `${C.fmtInt(C.galToL(gal))} litres`} · water surface ${C.fmtInt(M() ? area / 10.7639 : area)} ${M() ? 'm²' : 'sq ft'}`)}
 <div class="row"><button type="button" class="btn p" id="use">Save as my pool</button><span class="small muted" id="saved"></span></div>`;
         res.querySelector('#use').onclick = () => { pool.gallons = Math.round(gal); pool.sqft = Math.round(area); savePool(); res.querySelector('#saved').innerHTML = 'Saved. <a href="/">Now turn a water test into doses</a>.'; };
       };
@@ -161,6 +171,44 @@ const TOOLS = {
     });
   },
 
+  /** The Australian page: litres, mg/L and the strength as the label prints it. */
+  chlorineAu(el) {
+    pool.metric = true;
+    let last = 'liquid';
+    mount(el, {
+      title: 'Chlorine dose in litres, mL and grams',
+      metricOnly: true,
+      fields: () => [
+        { ...volField('vol'), ph: 'e.g. 50000' },
+        { id: 'prod', label: 'Chlorine type', type: 'select', value: 'liquid', options: C.AU_PRODUCTS.map((p) => [p.id, p.name]) },
+        { id: 'str', label: 'Available chlorine on the label', unit: 'g/L', value: 125 },
+        { id: 'now', label: 'Free chlorine now', unit: 'mg/L' },
+        { id: 'cya', label: 'Stabiliser', unit: 'mg/L', ph: '0 if none' },
+        { id: 'warm', label: 'Water temperature', type: 'select', value: 'warm', options: [['warm', 'Above 26 °C'], ['cool', '26 °C or below']] },
+        { id: 'to', label: 'Target', unit: 'mg/L', ph: 'we suggest one' },
+      ],
+      compute(v, root) {
+        const p = C.AU_PRODUCTS.find((x) => x.id === v.prod);
+        if (p.id !== last) { last = p.id; v.str = String(p.strength); root.querySelector('#str').value = v.str; root.querySelector('label[for=str] .u').textContent = `(${p.unit})`; }
+        const gal = readVol(v.vol), now = num(v.now), cya = ok(num(v.cya)) ? num(v.cya) : 0;
+        const T = C.targetsAu(cya, v.warm === 'warm');
+        root.querySelector('#to').placeholder = `suggested: ${T.aim}`;
+        if (!need(gal, now, num(v.str)) || gal <= 0) return '';
+        const str = C.labelStrength(num(v.str), p.form);
+        if (str < (p.form === 'liquid' ? 30 : 300) || str > (p.form === 'liquid' ? 200 : 900)) return `<p class="warn">Check the strength. Home pool labels for this type say ${p.min} to ${p.max} ${p.unit} of available chlorine.</p>`;
+        const to = ok(num(v.to)) ? num(v.to) : T.aim;
+        const floor = `Keep free chlorine at ${T.min} mg/L or more${cya ? ` with stabiliser at ${cya} mg/L` : ''}${v.warm === 'warm' ? ' in water above 26 °C' : ''}.`;
+        if (now >= to) return headline('No chlorine needed', `You are at or above ${to} mg/L. ${floor}`);
+        const L = C.galToL(gal), rise = to - now;
+        const line = (x, s) => { const d = C.chlorineDose(L, rise, C.fromLabel(x, s)); return { name: `${x.name}, ${C.fmtInt(s)} ${x.unit}`, amount: x.form === 'liquid' ? { ml: d.ml } : { g: d.g }, note: d.cya >= 0.5 ? `also adds ${Math.round(d.cya)} mg/L of stabiliser` : d.ch >= 0.5 ? `also adds ${Math.round(d.ch)} mg/L of calcium` : '' }; };
+        const mine = line(p, str);
+        return `${headline(`${amt(mine.amount)} of ${p.name.toLowerCase()}`, `Takes ${volWords(gal)} from ${now} to ${to} mg/L, at ${C.fmtInt(str)} ${p.unit}${mine.note ? `; ${mine.note}` : ''}.`)}
+<h3>Or use one of these instead</h3>${optionList(C.AU_PRODUCTS.filter((x) => x.id !== p.id).map((x) => line(x, x.strength)), gal)}
+<p class="note">${floor} Add it in the evening with the pump running, then test again.${to > 10 ? ' Wait until it is back to 10 mg/L or less before anyone swims.' : ''}</p>`;
+      },
+    });
+  },
+
   shock(el) {
     mount(el, {
       title: 'Pool shock calculator',
@@ -207,7 +255,7 @@ const TOOLS = {
         const dir = now > to ? 'lower' : 'raise';
         const opts = C.options('ta', { dir, from: now, to }, C.galToL(gal));
         const note = dir === 'raise'
-          ? 'Sprinkle it across the deep end with the pump running. Baking soda also lifts pH slightly. Add up to about 2 lb per 10,000 gallons at a time, wait a few hours and retest.'
+          ? `Sprinkle it across the deep end with the pump running. Baking soda also lifts pH slightly. Add up to about ${perTenK(2)} at a time, wait a few hours and retest.`
           : `Acid lowers pH along with alkalinity.${ok(ph) ? ` This full dose would take pH from ${ph} to about ${C.phAfterAcid({ ph, ta: now, tds: 1000 }, now - to).toFixed(1)}.` : ''} So do it in steps: lower pH to about 7.2 with part of the acid, then run a fountain, waterfall or upward-pointing jets until pH climbs back to 7.6, and repeat. The bubbling raises pH without raising alkalinity.`;
         return `${headline(`${dir === 'lower' ? 'Lower' : 'Raise'} alkalinity by ${C.fmtInt(Math.abs(now - to))} ppm`, `From ${now} to ${to} ppm in ${volWords(gal)}. Add${opts.length > 1 ? ' one of these' : ''}:`)}${optionList(opts, gal)}<p class="note">${note}</p>`;
       },
@@ -246,7 +294,7 @@ const TOOLS = {
         }
         const opts = C.options('ch', { dir: 'raise', from: now, to }, C.galToL(gal));
         return `${headline(`Raise calcium by ${C.fmtInt(to - now)} ppm`, `From ${now} to ${to} ppm in ${volWords(gal)}. Add one of these:`)}${optionList(opts, gal)}
-<p class="note">Dissolve it in a bucket of pool water first (it gets hot) and pour it around the deep end. Add no more than about 10 lb per 10,000 gallons at once, and do not add it on the same day as baking soda or soda ash: together they cloud the water.</p>`;
+<p class="note">Dissolve it in a bucket of pool water first (it gets hot) and pour it around the deep end. Add no more than about ${perTenK(10)} at once, and do not add it on the same day as baking soda or soda ash: together they cloud the water.</p>`;
       },
     });
   },
@@ -306,7 +354,7 @@ const TOOLS = {
           const hrs = (gal * 8.34 * rise) / size;
           extra = `<p class="note">A ${C.fmtInt(size)} BTU/hour heater needs about <b>${hrs < 48 ? `${Math.round(hrs)} hours` : `${(hrs / 24).toFixed(1)} days`}</b> to warm ${volWords(gal)} by ${d(rise)} from cold, before heat lost to the air. A cover cuts that loss by half or more.</p>`;
         }
-        return `${headline(`${C.fmtInt(h.hold)} BTU per hour`, `To hold ${C.fmtInt(area)} sq ft of water ${d(rise)} above the air (surface × rise × 12). Round up to the next size sold.`)}${extra}
+        return `${headline(M() ? `${C.btuToKw(h.hold).toFixed(1)} kW (${C.fmtInt(h.hold)} BTU per hour)` : `${C.fmtInt(h.hold)} BTU per hour`, `To hold ${C.fmtInt(M() ? area / 10.7639 : area)} ${M() ? 'm²' : 'sq ft'} of water ${d(rise)} above the air${M() ? '' : ' (surface × rise × 12)'}. Round up to the next size sold.`)}${extra}
 <p class="note">Heat pumps are rated at 80 °F air; they put out less on cool days, so for spring and autumn swimming pick a size above this number. Gas heaters give their full rating in any weather.</p>`;
       },
     });

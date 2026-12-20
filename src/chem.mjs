@@ -104,6 +104,37 @@ export function chlorineDose(liters, delta, product) {
   return out;
 }
 
+/**
+ * Pool chlorine as Australian labels print it: grams of available chlorine per litre (liquid) or per
+ * kilogram (granules). The ranges and the daily label doses are from the APVMA home swimming pool
+ * standard (F2014L00838, section 6 and Schedules 1 and 4 to 6). `strength` is a common label value.
+ */
+export const AU_PRODUCTS = [
+  { id: 'liquid', name: 'Liquid chlorine', full: 'sodium hypochlorite', form: 'liquid', unit: 'g/L', strength: 125, min: 100, max: 130, daily: { stabilised: 200, unstabilised: 400 } },
+  { id: 'granular', name: 'Granular chlorine', full: 'calcium hypochlorite', form: 'solid', unit: 'g/kg', strength: 650, min: 650, max: 700, ch: 0.8, daily: { stabilised: 40, unstabilised: 80 } },
+  { id: 'stabilised', name: 'Stabilised granules', full: 'sodium dichloroisocyanurate', form: 'solid', unit: 'g/kg', strength: 560, min: 500, max: 630, cya: MW.CYA / (2 * MW.Cl2) },
+];
+
+/** A strength typed from a label, in g/L or g/kg. Small numbers are percentages: 12.5% liquid is 125 g/L, 65% granules are 650 g/kg. */
+export const labelStrength = (value, form) => (value <= (form === 'liquid' ? 20 : 100) ? value * 10 : value);
+
+/** Turn an Australian label into a product chlorineDose() understands. 125 g/L is 12.5% trade; 650 g/kg is 0.65 available. */
+export const fromLabel = (p, strength = p.strength) => (p.form === 'liquid'
+  ? { form: 'liquid', trade: strength / 10 }
+  : { form: 'solid', avail: strength / 1000, cya: p.cya, ch: p.ch });
+
+/**
+ * Free chlorine for an outdoor pool in Australia. The label minimum (same standard) depends on the
+ * water temperature: 1 mg/L, or 2 above 26 °C, with no stabiliser; 2, or 3 above 26 °C, with it.
+ * The floor is that or ours (targets), whichever is higher; the dose target keeps our 1.5 of headroom.
+ */
+export function targetsAu(cya = 0, warm = false) {
+  const t = targets({ sanitizer: 'chlorine' }, cya).fc;
+  const label = cya > 0 ? (warm ? 3 : 2) : (warm ? 2 : 1);
+  const min = Math.max(t.min, label);
+  return { label, min, aim: Math.max(t.aim, Math.ceil((min + 1.5) * 2) / 2), max: t.max };
+}
+
 /** ppm of free chlorine that an amount of product adds (the dose formula turned round). */
 export function chlorineRise(liters, amount, product) {
   if (product.form === 'liquid') return (amount.ml * product.trade * 10000) / (liters * 1000);

@@ -45,6 +45,16 @@ test('the browser script only calls functions the chemistry file exports, and ha
   assert.equal(read('assets/chem.js'), fs.readFileSync(new URL('../src/chem.mjs', import.meta.url), 'utf8'));
 });
 
+test('the Australian chlorine page has its own tool and stays metric', () => {
+  const app = fs.readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
+  const html = read('guides/pool-chlorine-calculator-australia/index.html');
+  for (const g of result.guides.filter((x) => x.tool && x.tool !== 'planner')) assert.ok(new RegExp(`\\n  ${g.tool}\\(el\\)`).test(app), `app.js has no tool "${g.tool}"`);
+  assert.ok(html.includes('data-tool="chlorineAu"') && html.includes('1.4 L') && html.includes('270 g'));
+  const main = html.slice(html.indexOf('<main'), html.indexOf('<h2>Next</h2>')).replace(/<[^>]+>/g, ' ');
+  assert.ok(!/\bgal\b|fl oz|\blb\b|gallons?\b/.test(main), 'US units on the Australian page');
+  assert.ok(!html.includes('amazon.com'), 'no US shop links on the Australian page');
+});
+
 test('pool size pages carry their own numbers', () => {
   const p = POOLS.find((x) => x.slug === '24-ft-round-pool');
   const html = read('pool-sizes/24-ft-round-pool/index.html');

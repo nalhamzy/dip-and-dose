@@ -347,6 +347,29 @@ test('stabiliser climb from tablets: 30 to 90 ppm at 3 ppm a day takes about 33 
   assert.equal(C.daysToCya(30, 90, 3, C.chlorineById('liquid-12.5')), Infinity);
 });
 
+test('Australian labels: litres x mg/L / label strength gives mL or grams; 125 g/L is 12.5% trade, 650 g/kg is 65%', () => {
+  const [liq, gran, stab] = C.AU_PRODUCTS;
+  near(C.chlorineDose(10000, 1, C.fromLabel(liq)).ml, 80, 1e-9, '10 g of chlorine at 125 g/L');
+  near(C.chlorineDose(50000, 3.5, C.fromLabel(liq)).ml, (50000 * 3.5) / 125, 1e-9, 'liquid rule');
+  near(C.chlorineDose(50000, 3.5, C.fromLabel(gran)).g, (50000 * 3.5) / 650, 1e-9, 'granules rule');
+  near(C.chlorineDose(50000, 2, C.fromLabel(liq)).ml, C.chlorineDose(50000, 2, C.chlorineById('liquid-12.5')).ml, 1e-9, 'same as 12.5%');
+  near(C.chlorineDose(50000, 2, C.fromLabel(gran)).g, C.chlorineDose(50000, 2, C.chlorineById('calhypo-65')).g, 1e-9, 'same as 65%');
+  near(C.chlorineDose(50000, 10, C.fromLabel(stab)).cya, 9.1, 0.05, 'stabiliser from dichlor');
+  // the label's 200 mL or 40 g per 10,000 L a day is about 2.5 mg/L
+  near(C.chlorineRise(10000, { ml: liq.daily.stabilised }, C.fromLabel(liq)), 2.5, 1e-9, '200 mL');
+  near(C.chlorineRise(10000, { g: gran.daily.stabilised }, C.fromLabel(gran)), 2.6, 1e-9, '40 g');
+  assert.deepEqual([C.labelStrength(12.5, 'liquid'), C.labelStrength(125, 'liquid'), C.labelStrength(65, 'solid'), C.labelStrength(650, 'solid')], [125, 125, 650, 650]);
+});
+
+test('Australian free chlorine: never under the APVMA label minimum, nor under 5% of the stabiliser', () => {
+  assert.deepEqual([C.targetsAu(0, false).min, C.targetsAu(0, true).min, C.targetsAu(40, false).min, C.targetsAu(40, true).min], [1, 2, 2, 3]);
+  assert.equal(C.targetsAu(80, true).min, 4);
+  for (const cya of [0, 30, 50, 80, 100]) for (const warm of [true, false]) {
+    const t = C.targetsAu(cya, warm);
+    assert.ok(t.aim >= t.min + 1 && t.aim >= C.targets({ sanitizer: 'chlorine' }, cya).fc.aim && t.aim <= t.max);
+  }
+});
+
 test('chlorine days left: 4.5 ppm falls to a 2 ppm floor in 1.25 days at 2 ppm a day', () => {
   near(C.chlorineDaysLeft(4.5, 2, 2), 1.25, 1e-9, 'days');
   assert.equal(C.chlorineDaysLeft(1.5, 2, 2), 0);
